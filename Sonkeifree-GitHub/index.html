@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sonkeifree</title>
+<meta name="theme-color" content="#0a0a0a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sonkeifree">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: night dojo — confident, energetic, but calm enough to use mid-training
+   IDEA: the club's round black-and-red badge, glowing like the logo
+   PICTURE: the working lists, lit by a red radial glow under the round crest
+   COLOUR and TYPE: logo black, white wordmark, tiger red with a soft glow; Barlow Condensed headings, Barlow text
+   LAYOUT: phone column, crest header, chips, cards, glowing bottom tab bar */
+:root{color-scheme:dark;--bg:#0a0a0a;--bg2:#121212;--card:#161616;--card2:#1d1d1d;--ink:#f4f4f4;--mut:#9c9c9c;--line:#2a2a2a;--red:#e3161d;--red2:#ff3b3f;--glow:rgba(227,22,29,.38);--redt:#3a1012;--ok:#4ade80;--okt:#0f2c19;
+--r1:#d32f2f;--r2:#e09b00;--r3:#2f9e55;--r4:#2f6fd6}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;background:radial-gradient(120% 60% at 50% -10%,#2a0708 0%,var(--bg) 55%) fixed,var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;min-height:100vh}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0;letter-spacing:.2px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:default}
+:focus-visible{outline:2px solid var(--red2);outline-offset:2px}
+header{position:sticky;top:0;z-index:5;padding:calc(env(safe-area-inset-top) + 10px) 16px 12px;display:flex;align-items:center;gap:12px;background:radial-gradient(90% 140% at 18% 50%,rgba(227,22,29,.45),rgba(10,10,10,.92) 62%),rgba(10,10,10,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(227,22,29,.35);box-shadow:0 8px 30px -12px var(--glow)}
+header img{width:52px;height:52px;border-radius:50%;flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.9),0 0 22px 2px var(--glow)}
+header h1{font-size:24px;text-transform:uppercase;letter-spacing:1px}
+header small{display:block;color:#d8d8d8;font:500 13.5px Barlow,sans-serif;opacity:.85}
+main{max-width:760px;margin:0 auto;padding:14px 14px calc(100px + env(safe-area-inset-bottom))}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;background:rgba(14,14,14,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav.tabs button{background:none;border:0;padding:9px 2px 8px;display:grid;justify-items:center;gap:3px;font-size:12.5px;color:var(--mut);min-height:58px;position:relative}
+nav.tabs button svg{width:24px;height:24px}
+nav.tabs button.on{color:#fff;font-weight:600}
+nav.tabs button.on svg{color:var(--red2);filter:drop-shadow(0 0 6px var(--glow))}
+nav.tabs button.on::before{content:"";position:absolute;top:-1px;left:28%;right:28%;height:3px;border-radius:0 0 3px 3px;background:var(--red);box-shadow:0 0 12px 2px var(--glow)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 15px;font-weight:600;font-size:15px;white-space:nowrap;min-height:42px;transition:background .15s,border-color .15s}
+.chip.on{background:linear-gradient(180deg,var(--red2),var(--red));color:#fff;border-color:var(--red);box-shadow:0 4px 16px -4px var(--glow)}
+.chip b{font-weight:500;opacity:.75;margin-left:5px}
+.bar{display:flex;align-items:center;gap:8px;margin:2px 0 10px}
+.ib{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;flex:none;font-size:22px;line-height:1}
+.datebox{flex:1;position:relative;height:44px;border:1px solid var(--line);background:var(--card);border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:600}
+.datebox input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+.sched{color:var(--mut);font-size:14px;margin:0 0 10px}
+.sum{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:4px 0 14px;padding:14px 16px;border-radius:16px;background:radial-gradient(120% 160% at 0% 0%,rgba(227,22,29,.28),transparent 60%),var(--card);border:1px solid var(--line)}
+.sum strong{font:700 40px/1 "Barlow Condensed",sans-serif;color:#fff;text-shadow:0 0 18px var(--glow)}
+.sum span{color:var(--mut);font-size:14px}
+ul.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.row{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:border-color .2s,box-shadow .2s}
+.row.on{border-color:rgba(227,22,29,.75);box-shadow:0 0 0 1px rgba(227,22,29,.25),0 6px 22px -10px var(--glow);background:linear-gradient(90deg,rgba(227,22,29,.10),transparent 55%),var(--card)}
+.rm{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;cursor:pointer;min-height:66px}
+.rm:active{background:rgba(255,255,255,.03)}
+.av{width:48px;height:48px;border-radius:50%;flex:none;object-fit:cover;background:var(--card2);display:grid;place-items:center;font:700 17px "Barlow Condensed",sans-serif;color:#fff;box-shadow:0 0 0 2px #222}
+.nm{flex:1}
+.nm div{font-weight:600;line-height:1.2}
+.nm small{color:var(--mut);font-size:13.5px;display:block;margin-top:2px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red2);margin-left:6px;vertical-align:middle;box-shadow:0 0 8px var(--glow)}
+.ck{width:34px;height:34px;border-radius:50%;border:2px solid #3a3a3a;flex:none;display:grid;place-items:center}
+.row.on .ck{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 0 14px var(--glow);animation:pop .22s ease-out}
+@keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+.rate{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 44px;gap:6px;padding:0 12px 11px}
+.rate button{border:1px solid var(--line);background:var(--bg2);border-radius:10px;min-height:40px;font-size:14px;font-weight:600;color:var(--mut);padding:0 2px;transition:transform .1s}
+.rate button:active{transform:scale(.95)}
+.rate button.sel{color:#fff}
+.r1.sel,.bg1{background:var(--r1)!important;border-color:var(--r1)!important}
+.r2.sel,.bg2{background:var(--r2)!important;border-color:var(--r2)!important}
+.r3.sel,.bg3{background:var(--r3)!important;border-color:var(--r3)!important}
+.r4.sel,.bg4{background:var(--r4)!important;border-color:var(--r4)!important}
+.rate .nb{display:grid;place-items:center}
+.rate .nb.has{color:var(--red2);border-color:var(--red)}
+.rate svg,.ico{width:18px;height:18px}
+.note{margin:-4px 12px 10px;font-size:14px;color:var(--mut);font-style:italic}
+.pill{font-size:13.5px;font-weight:600;border-radius:999px;padding:5px 10px;white-space:nowrap}
+.pill.ok{background:var(--okt);color:var(--ok)}
+.pill.no{background:var(--redt);color:#ff6b6e}
+.pill.g{background:#262626;color:var(--ink)}
+.btn{border:0;border-radius:12px;background:linear-gradient(180deg,var(--red2),var(--red));color:#fff;font-weight:600;padding:0 16px;min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;white-space:nowrap;box-shadow:0 6px 18px -8px var(--glow);transition:transform .1s}
+.btn:active{transform:scale(.97)}
+.btn.sec{background:var(--card2);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.btn.sm{min-height:38px;padding:0 12px;font-size:14.5px}
+.wa{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--okt);color:var(--ok);flex:none}
+.wa svg{width:20px;height:20px}
+input.f,select.f,textarea.f{width:100%;font-size:16px;border:1px solid var(--line);background:var(--bg2);border-radius:12px;padding:11px 12px;min-height:46px}
+input.f:focus,select.f:focus,textarea.f:focus{border-color:var(--red);outline:none;box-shadow:0 0 0 3px rgba(227,22,29,.25)}
+input[type=date].f{color-scheme:dark}
+textarea.f{min-height:90px;resize:vertical}
+label.l{display:block;font-size:14px;font-weight:600;margin:12px 0 5px;color:#ddd}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.card h3{font-size:21px;margin-bottom:10px;display:flex;align-items:center;gap:9px}
+.card h3::before{content:"";width:4px;height:18px;border-radius:2px;background:var(--red);box-shadow:0 0 8px var(--glow);flex:none}
+.card h3>button,.card h3>small{margin-left:auto}
+.muted{color:var(--mut)}
+.empty{text-align:center;color:var(--mut);padding:30px 10px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px}
+.kv div{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:9px 11px}
+.kv.k4{grid-template-columns:repeat(4,minmax(0,1fr))}.kv.k4 b{font-size:20px}
+.kv small{display:block;color:var(--mut);font-size:13px}
+.kv b{font:700 23px "Barlow Condensed",sans-serif}
+.hist{list-style:none;padding:0;margin:0}
+.hist li{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.hist li:first-child{border-top:0}
+.hist .d{min-width:62px;flex:none;color:var(--mut);font-size:14px;white-space:nowrap}
+.months{display:flex;flex-wrap:wrap;gap:6px}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.66);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.panel{background:radial-gradient(120% 40% at 50% 0%,rgba(227,22,29,.22),transparent 60%),var(--bg2);width:100%;max-width:640px;max-height:94vh;overflow-y:auto;border-radius:22px 22px 0 0;border-top:1px solid rgba(227,22,29,.5);padding:16px 16px calc(20px + env(safe-area-inset-bottom));animation:up .22s ease-out;box-shadow:0 -10px 40px -10px var(--glow)}
+@keyframes up{from{transform:translateY(40px);opacity:.5}}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.ph h2{font-size:26px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.big{display:flex;gap:16px;align-items:center;margin:4px 0 16px}
+.big .av{width:92px;height:92px;font-size:30px;box-shadow:0 0 0 3px var(--red),0 0 26px 2px var(--glow)}
+.big h2{font-size:30px}
+.gsel{display:flex;flex-wrap:wrap;gap:6px}
+.gsel label{border:1px solid var(--line);border-radius:999px;padding:8px 12px;background:var(--card);font-size:14.5px;display:flex;gap:6px;align-items:center}
+.gsel input{accent-color:var(--red);width:18px;height:18px}
+.toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#fff;color:#111;font-weight:600;padding:10px 16px;border-radius:12px;z-index:30;font-size:15px;max-width:90vw;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.toast[hidden]{display:none}
+.banner{background:var(--redt);color:#ffb3b4;border:1px solid rgba(227,22,29,.4);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:14.5px}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.legend span{color:#fff;border-radius:8px;padding:3px 9px;font-size:13.5px;font-weight:600}
+.msg{border-left:3px solid var(--red);padding:4px 0 4px 10px;margin:10px 0}
+.msg small{color:var(--mut)}
+.msg p{margin:2px 0;white-space:pre-wrap}
+.photoIn{display:flex;align-items:center;gap:12px}
+.code{font:700 34px "Barlow Condensed",sans-serif;letter-spacing:5px;color:#fff;text-shadow:0 0 16px var(--glow)}
+a{color:var(--red2)}
+.sec-t{font-size:22px;margin:8px 0 10px;display:flex;align-items:center;gap:8px;text-transform:uppercase;letter-spacing:.8px}
+.sec-t::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(227,22,29,.6),transparent)}
+@media (prefers-reduced-motion:reduce){.panel,.row.on .ck{animation:none}.btn,.rate button,.chip,.row{transition:none}}
+</style>
+</head>
+<body>
+<header><img id="logo" alt="Sonkeifree"><div><h1>Sonkeifree</h1><small id="sub">Clubul Sportiv · Karate Brănești</small></div></header>
+<main id="view"><p class="empty">Se încarcă datele clubului…</p></main>
+<nav class="tabs" id="tabs" hidden></nav>
+<div class="sheet" id="sheet" hidden><div class="panel" id="panel"></div></div>
+<div class="toast" id="toast" hidden></div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged,createUserWithEmailAndPassword,updatePassword,EmailAuthProvider,reauthenticateWithCredential} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,deleteDoc,getDoc,onSnapshot,query,where,writeBatch} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {firebaseConfig} from "./firebase-config.js";
+{
+const LOGO='logo.png';
+document.getElementById('logo').src=LOGO;
+const RT=[null,{t:'Slab',s:'Slab'},{t:'Satisfăcător',s:'Satisf.'},{t:'Bine',s:'Bine'},{t:'Foarte bine',s:'F. bine'}];
+const GRADES=['10 Kyu','9 Kyu','8 Kyu','7 Kyu','6 Kyu','5 Kyu','4 Kyu','3 Kyu','2 Kyu','1 Kyu','1 Dan','2 Dan','3 Dan','4 Dan','5 Dan'];
+const IC={
+ att:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8.5 15l2.5 2.5 5-5"/></svg>',
+ ath:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.5c2.4.2 4 1.8 4.5 4.5"/></svg>',
+ pay:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9v.01M18 15v.01"/></svg>',
+ msg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+ club:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v4a4 4 0 0 1-8 0zM8 6H4.5a3 3 0 0 0 3.5 4M16 6h3.5a3 3 0 0 1-3.5 4M12 12v4M8 20h8M10 16h4v4h-4z"/></svg>',
+ pen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+ chk:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+ wa:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.2-.2-.2-.4-.3z"/></svg>'
+};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>new Date().toLocaleDateString('sv-SE');
+const pd=d=>{const[y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd||1)};
+const fmtD=d=>d?pd(d).toLocaleDateString('ro-RO',{day:'numeric',month:'short'}):'';
+const fmtDY=d=>d?pd(d).toLocaleDateString('ro-RO',{day:'numeric',month:'short',year:'numeric'}):'';
+const fmtDay=d=>{const s=pd(d).toLocaleDateString('ro-RO',{weekday:'long',day:'numeric',month:'long'});return s[0].toUpperCase()+s.slice(1)};
+const fmtM=m=>{const s=pd(m+'-01').toLocaleDateString('ro-RO',{month:'long',year:'numeric'});return s[0].toUpperCase()+s.slice(1)};
+const fmtMs=m=>pd(m+'-01').toLocaleDateString('ro-RO',{month:'short'});
+const addDays=(d,n)=>{const x=pd(d);x.setDate(x.getDate()+n);return x.toLocaleDateString('sv-SE')};
+const addM=(m,n)=>{const x=pd(m+'-01');x.setMonth(x.getMonth()+n);return x.toLocaleDateString('sv-SE').slice(0,7)};
+const age=b=>{if(!b)return '';const x=pd(b),t=new Date();let a=t.getFullYear()-x.getFullYear();if(t<new Date(t.getFullYear(),x.getMonth(),x.getDate()))a--;return a};
+const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const clone=o=>JSON.parse(JSON.stringify(o||{}));
+const uid6=()=>Array.from({length:6},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*31)]).join('');
+const COLS=['#8e1216','#3a3a3a','#5b1a1c','#2b2b2b','#a3191e','#444','#6b1d20','#333'];
+const av=(a,cls='av')=>a&&a.photo&&a.photo.startsWith('data:image/')?`<img class="${cls}" src="${esc(a.photo)}" alt="">`:`<span class="${cls}" style="background:${COLS[[...(a?.name||'?')].reduce((s,c)=>s+c.charCodeAt(0),0)%COLS.length]}">${esc((a?.name||'?').split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase())}</span>`;
+const waNum=p=>{let d=String(p||'').replace(/\D/g,'');if(d.startsWith('0'))d='4'+d;return d.length>=11?d:''};
+const waLink=(p,t)=>{const n=waNum(p);return `https://wa.me/${n}?text=${encodeURIComponent(t)}`};
+const byName=(a,b)=>(a.name||'').localeCompare(b.name||'','ro');
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
+const errMsg=e=>e&&e.code==='quota_exceeded'?'Baza de date e plină. Șterge date vechi.':e&&e.code==='invalid_argument'?'Nu ai drept să modifici aceste date.':'Nu s-a putut salva. Încearcă din nou.';
+
+let db=null,isCoach=false;
+const S={athletes:{},groups:{},sessions:{},payments:{},messages:{},settings:{},competitions:{},events:{}};
+const loaded={};let allLoaded=false;
+const pend={},timers={},chains={};
+function all(col){const o={...S[col]},pre=col+'/';for(const k in pend)if(k.startsWith(pre)){const id=k.slice(pre.length);if(pend[k]===null)delete o[id];else o[id]=pend[k]}return o}
+function one(col,id){const k=col+'/'+id;return k in pend?pend[k]:S[col][id]}
+function save(col,id,data,delay=400){const k=col+'/'+id;pend[k]=data;schedule();clearTimeout(timers[k]);timers[k]=setTimeout(()=>flush(k),delay)}
+function del(col,id){save(col,id,null,0)}
+function flush(k){const data=pend[k];chains[k]=(chains[k]||Promise.resolve()).then(()=>data===null?db.doc(k).delete():db.doc(k).set(data)).then(()=>{if(pend[k]===data)delete pend[k]},e=>{if(pend[k]===data)delete pend[k];toast(errMsg(e));schedule()})}
+let rq=0;function schedule(){if(!rq)rq=requestAnimationFrame(()=>{rq=0;render();syncPortals()})}
+
+const st={tab:ls.get('tab','att'),grp:ls.get('grp',''),date:today(),pm:today().slice(0,7),pg:'',pf:'all',q:'',ag:'',sheet:null};
+const groupsList=()=>Object.entries(all('groups')).map(([id,g])=>({id,...g})).sort((a,b)=>(a.order??99)-(b.order??99)||(a.name||'').localeCompare(b.name||''));
+const athList=()=>Object.entries(all('athletes')).map(([id,a])=>({id,...a})).sort(byName);
+const gName=id=>(all('groups')[id]||{}).name||'';
+const settings=()=>all('settings').club||{};
+const feeOf=a=>Number(a.fee)||Number(settings().fee)||0;
+const paidOf=(m,aid)=>((one('payments',m)||{}).p||{})[aid];
+function attIndex(){const ix={};for(const [sid,s] of Object.entries(all('sessions'))){for(const [aid,v] of Object.entries(s.att||{})){(ix[aid]=ix[aid]||[]).push({d:s.date,g:s.g,r:v.r||0,n:v.n||''})}}for(const k in ix)ix[k].sort((a,b)=>b.d.localeCompare(a.d));return ix}
+
+const FEDS=['SKDUN','WUKF'];
+const PROBES=['Kata','Sanbon Kumite','Ippon Kumite','Kihon','Kumite Shobu Ippon','Kumite Shobu Nihon','Kumite Shobu Sanbon','Kata duo','Kata echipe','Kumite echipe'];
+const PLACES=['Locul 1','Locul 2','Locul 3','Locul 4','Locul 5','Participare'];
+const compList=()=>Object.entries(all('competitions')).map(([id,c])=>({id,...c})).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+const placeN=p=>{const m=/^Locul (\d)/.exec(p||'');return m?+m[1]:0};
+function resultsOf(aid){const r=[];compList().forEach(c=>(c.entries||[]).filter(e=>e.aid===aid).forEach(e=>r.push({cid:c.id,fee:pFee(c,e),paid:!!e.paid,d:c.date||'',comp:c.name||'',fed:c.fed||'',probe:e.probe||'',cat:e.cat||'',place:e.place||'',tatami:e.tatami||'',ora:e.ora||'',obs:e.obs||''})));return r}
+function pFee(c,e){if(e.fee!==''&&e.fee!=null&&!isNaN(+e.fee))return +e.fee;const f=c.fees||{};const sp=(f.probes||{})[e.probe];return sp!==''&&sp!=null?+sp:(+f.perProbe||0)}
+const trPer=c=>{const t=c.travel||{};return (+t.tr||0)+(+t.caz||0)+(+t.alt||0)};
+const depOn=(c,aid)=>{const d=(c.dep||{})[aid];return d&&d.on!=null?!!d.on:trPer(c)>0};
+function feeSum(c,aid){const f=c.fees||{},E=(c.entries||[]).filter(e=>!aid||e.aid===aid),ids=[...new Set(E.map(e=>e.aid))];let due=0,paid=0;ids.forEach(a=>{const ef=+f.entry||0;due+=ef;if((c.part||{})[a])paid+=ef});E.forEach(e=>{const v=pFee(c,e);due+=v;if(e.paid)paid+=v});let tdue=0,tpaid=0;const tp=trPer(c);if(tp)ids.forEach(a=>{if(depOn(c,a)){tdue+=tp;if(((c.dep||{})[a]||{}).paid)tpaid+=tp}});return {due:due+tdue,paid:paid+tpaid,rest:due+tdue-paid-tpaid,fdue:due,tdue,tpaid}}
+const tTxt=r=>[r.tatami?'Tatami '+r.tatami:'',r.ora?'ora '+r.ora:''].filter(Boolean).join(' · ');
+function medals(list){return [1,2,3].map(n=>list.filter(e=>placeN(e.place)===n).length)}
+const medalTxt=m=>m.some(Boolean)?[`${m[0]}× locul 1`,`${m[1]}× locul 2`,`${m[2]}× locul 3`].filter((t,i)=>m[i]).join(' · '):'';
+
+const EVT=['Cantonament','Seminar','Examen de grad','Demonstrație','Altul'];
+const evList=()=>Object.entries(all('events')).map(([id,v])=>({id,...v})).sort((a,b)=>(b.from||'').localeCompare(a.from||''));
+const evDates=v=>v.to&&v.to!==v.from?`${fmtD(v.from)} – ${fmtDY(v.to)}`:fmtDY(v.from);
+function evDue(v,aid){const p=(v.parts||{})[aid]||{};const base=p.amount!==''&&p.amount!=null&&!isNaN(+p.amount)?+p.amount:(+v.cost||0);return base+(p.tr?(+v.trCost||0):0)}
+function evSum(v){let due=0,paid=0,tr=0;Object.entries(v.parts||{}).forEach(([aid,p])=>{const d=evDue(v,aid);due+=d;if(p.paid)paid+=d;if(p.tr)tr++});return {due,paid,rest:due-paid,tr,n:Object.keys(v.parts||{}).length}}
+function eventsOf(aid){return evList().filter(v=>(v.parts||{})[aid]).map(v=>({id:v.id,type:v.type,name:v.name,dates:evDates(v),from:v.from,place:v.place||'',due:evDue(v,aid),paid:!!v.parts[aid].paid,tr:!!v.parts[aid].tr,trOn:+v.trCost>0,notes:v.notes||''}))}
+function vEv(){
+  const L=evList(),t=today();
+  const row=v=>{const f=evSum(v);return `<li class="row"><button class="rm" data-act="ev" data-id="${esc(v.id)}"><span class="pill g" style="flex:none">${esc(v.type||'Eveniment')}</span><span class="nm"><div>${esc(v.name)}</div><small>${esc(evDates(v))}${v.place?' · '+esc(v.place):''}${f.due?` · încasat ${f.paid}/${f.due} lei`:''}</small></span><span class="muted" style="font-size:14px;white-space:nowrap">${f.n} sportivi</span></button></li>`};
+  const up=L.filter(v=>(v.to||v.from||'')>=t).reverse(),past=L.filter(v=>(v.to||v.from||'')<t);
+  return `<div class="acts" style="margin:0 0 12px"><button class="btn" data-act="evEdit" data-id="">+ Eveniment nou</button></div>
+  ${up.length?`<h2 class="sec-t">Urmează</h2><ul class="list">${up.map(row).join('')}</ul>`:''}
+  ${past.length?`<h2 class="sec-t" style="margin-top:20px">Încheiate</h2><ul class="list">${past.map(row).join('')}</ul>`:''}
+  ${!L.length?'<p class="empty">Niciun cantonament sau eveniment încă.</p>':''}`;
+}
+function vComp(){
+  const seg=`<div class="chips" style="padding-bottom:14px">${[['comp','Competiții'],['ev','Cantonamente și evenimente']].map(([k,n])=>`<button class="chip ${(st.cseg||'comp')===k?'on':''}" data-act="cseg" data-id="${k}">${n}</button>`).join('')}</div>`;
+  if(st.cseg==='ev')return seg+vEv();
+  return seg+vComp2();
+}
+function vComp2(){
+  const L=compList().filter(c=>!st.cf||(st.cf==='alt'?!FEDS.includes(c.fed):c.fed===st.cf));
+  const t=today();
+  const row=c=>{const E=c.entries||[],m=medals(E);return `<li class="row"><button class="rm" data-act="comp" data-id="${esc(c.id)}"><span class="pill ${c.fed==='WUKF'?'g':'no'}" style="flex:none">${esc(c.fed||'Altă')}</span><span class="nm"><div>${esc(c.name)}</div><small>${esc(fmtDY(c.date))}${c.place?' · '+esc(c.place):''}${medalTxt(m)?' · '+esc(medalTxt(m)):''}${(()=>{const f=feeSum(c);return f.due?` · taxe ${f.paid}/${f.due} lei`:''})()}</small></span><span class="muted" style="font-size:14px;white-space:nowrap">${new Set(E.map(e=>e.aid)).size} înscriși</span></button></li>`};
+  const up=L.filter(c=>(c.date||'')>=t).reverse(),past=L.filter(c=>(c.date||'')<t);
+  return `<div class="chips">${[['','Toate'],['SKDUN','SKDUN'],['WUKF','WUKF'],['alt','Altele']].map(([k,n])=>`<button class="chip ${(st.cf||'')===k?'on':''}" data-act="cf" data-id="${k}">${n}</button>`).join('')}</div>
+  <div class="acts" style="margin:0 0 12px"><button class="btn" data-act="compEdit" data-id="">+ Competiție nouă</button></div>
+  ${up.length?`<h2 class="sec-t">Urmează</h2><ul class="list">${up.map(row).join('')}</ul>`:''}
+  ${past.length?`<h2 class="sec-t" style="margin-top:20px">Încheiate</h2><ul class="list">${past.map(row).join('')}</ul>`:''}
+  ${!L.length?'<p class="empty">Nicio competiție încă. Adaugă una, apoi înscrie sportivii.</p>':''}`;
+}
+
+const DOCS=[['ins','Asigurare medicală'],['med','Vizită medicală'],['visa','Viza anuală']];
+function docSt(a,k){const d=((a&&a.docs)||{})[k]||{};if(!d.ok)return 'no';if(d.until&&d.until<today())return 'exp';if(d.until&&d.until<addDays(today(),30))return 'soon';return 'ok'}
+function docWarn(a){const L=DOCS.filter(([k])=>['no','exp'].includes(docSt(a,k))).map(([,n])=>n.split(' ')[0].toLowerCase());return L.length?'lipsă: '+L.join(', '):''}
+function docTxt(a){return DOCS.map(([k,n])=>{const s=docSt(a,k),u=(((a.docs||{})[k])||{}).until;return s==='no'?`${n}: lipsește`:s==='exp'?`${n}: expirată (${fmtDY(u)})`:s==='soon'?`${n}: expiră pe ${fmtDY(u)}`:''}).filter(Boolean)}
+const MISS=[['any','Orice'],['visa','Viza anuală'],['ins','Asigurare'],['med','Vizită medicală'],['photo','Poză'],['phone','Telefon'],['weight','Greutate'],['height','Înălțime'],['birth','Data nașterii']];
+const MISSL={visa:'viza anuală',ins:'asigurarea medicală',med:'vizita medicală',photo:'o poză',phone:'numărul de telefon',weight:'greutatea',height:'înălțimea',birth:'data nașterii'};
+function missOf(a){const m=[];['visa','ins','med'].forEach(k=>{if(['no','exp'].includes(docSt(a,k)))m.push(k)});if(!a.photo)m.push('photo');if(!a.phone)m.push('phone');if(!a.weight)m.push('weight');if(!a.height)m.push('height');if(!a.birth)m.push('birth');return m}
+function missTxt(a){return missOf(a).map(k=>{const s2=docSt(a,k);return MISSL[k]+(s2==='exp'?' (expirată)':'')})}
+function enListRender(cid){
+  const c=one(st.enT||'competitions',cid)||{},inC=new Set(st.enT==='events'?Object.keys(c.parts||{}):(c.entries||[]).map(e=>e.aid)),q=(st.enQ||'').toLowerCase();
+  const g=$('#enG');if(g)g.innerHTML=[{id:'',name:'Toate'},...groupsList()].map(x=>`<button class="chip ${st.enG===x.id?'on':''}" data-act="enG" data-id="${esc(x.id)}">${esc(x.name)}</button>`).join('');
+  const L=athList().filter(a=>a.active!==false&&(!st.enG||(a.groups||[]).includes(st.enG))&&(!q||a.name.toLowerCase().includes(q)));
+  const el=$('#enList');if(el)el.innerHTML=L.length?`<ul class="list">${L.map(a=>`<li class="row ${st.enSel.has(a.id)||inC.has(a.id)?'on':''}"><button class="rm" data-act="enTog" data-id="${esc(a.id)}" ${inC.has(a.id)?'disabled':''}>${av(a)}<span class="nm"><div>${esc(a.name)}</div><small>${esc([a.grade,a.birth?age(a.birth)+' ani':'',a.weight?a.weight+' kg':''].filter(Boolean).join(' · '))}${inC.has(a.id)?' · deja înscris':''}${docWarn(a)?` · <span style="color:var(--red)">${esc(docWarn(a))}</span>`:''}</small></span><span class="ck">${st.enSel.has(a.id)||inC.has(a.id)?IC.chk:''}</span></button></li>`).join('')}</ul>`:'<p class="empty">Niciun sportiv.</p>';
+  const b=$('#enBtn');if(b)b.textContent=st.enSel.size?`Înscrie ${st.enSel.size} sportivi`:'Alege sportivii';
+}
+
+/* ---------- RENDER ---------- */
+function render(){
+  if(!isCoach)return;
+  if(st.tab==='msg')st.tab='club';
+  const tabs=[['att','Prezență',IC.att],['ath','Sportivi',IC.ath],['pay','Plăți',IC.pay],['comp','Evenimente',IC.club],['club','Club',IC.msg]];
+  const nav=$('#tabs');nav.hidden=false;
+  nav.innerHTML=tabs.map(([k,t,i])=>`<button data-act="tab" data-id="${k}" class="${st.tab===k?'on':''}">${i}<span>${t}</span></button>`).join('');
+  const f=document.activeElement&&document.activeElement.id==='q'?[document.activeElement.selectionStart]:null;
+  let h=allLoaded?'':'<div class="banner" id="slow" hidden>Datele nu se pot încărca încă. Verifică internetul; ce vezi poate fi incomplet.</div>';
+  h+=({att:vAtt,ath:vAth,pay:vPay,comp:vComp,club:()=>vMsg()+vClub()}[st.tab]||vAtt)();
+  $('#view').innerHTML=h;
+  if(slowShown&&!allLoaded){const b=$('#slow');if(b)b.hidden=false}
+  if(f){const q=$('#q');q.focus();try{q.setSelectionRange(f[0],f[0])}catch(e){}}
+  const ae=document.activeElement;if(st.sheet&&st.sheet.live&&!(ae&&ae.closest&&ae.closest('#panel')&&(ae.tagName==='TEXTAREA'||ae.tagName==='INPUT'&&!['checkbox','radio','file'].includes(ae.type))))openSheet(st.sheet.type,st.sheet.arg,true);
+}
+function groupChips(cur,act,withAll,counts){const G=groupsList();return `<div class="chips">${withAll?`<button class="chip ${!cur?'on':''}" data-act="${act}" data-id="">Toate</button>`:''}${G.map(g=>`<button class="chip ${cur===g.id?'on':''}" data-act="${act}" data-id="${esc(g.id)}">${esc(g.name)}${counts?`<b>${counts[g.id]||0}</b>`:''}</button>`).join('')}</div>`}
+function membersOf(gid){return athList().filter(a=>a.active!==false&&(a.groups||[]).includes(gid))}
+
+function vAtt(){
+  const G=groupsList();if(!G.length)return '<p class="empty">Nu există grupe. Adaugă una din tabul Club.</p>';
+  if(!G.find(g=>g.id===st.grp))st.grp=G[0].id;
+  const g=G.find(x=>x.id===st.grp),sid=st.date+'_'+st.grp,s=one('sessions',sid)||{att:{}},att=s.att||{};
+  const M=membersOf(st.grp),m=st.date.slice(0,7);
+  const extra=Object.keys(att).filter(id=>!M.find(a=>a.id===id)).map(id=>({id,...(all('athletes')[id]||{name:'(sportiv șters)'})}));
+  const L=[...M,...extra];const pres=L.filter(a=>att[a.id]).length;
+  const rc=[0,0,0,0,0];Object.values(att).forEach(v=>rc[v.r||0]++);
+  return groupChips(st.grp,'grp')+`
+  <div class="bar"><button class="ib" data-act="day" data-n="-1" aria-label="Ziua anterioară">‹</button>
+  <label class="datebox">${esc(fmtDay(st.date))}${st.date===today()?' · azi':''}<input type="date" id="dIn" value="${esc(st.date)}" aria-label="Alege data"></label>
+  <button class="ib" data-act="day" data-n="1" aria-label="Ziua următoare">›</button></div>
+  ${g.schedule?`<p class="sched">${esc(g.schedule)}</p>`:''}
+  <div class="sum"><strong>${pres} / ${L.length}</strong><span>prezenți</span>${[4,3,2,1].filter(k=>rc[k]).map(k=>`<span class="pill" style="background:var(--r${k});color:#fff">${rc[k]} ${RT[k].s}</span>`).join('')}</div>
+  ${L.length?`<ul class="list">${L.map(a=>{const v=att[a.id];const unpaid=!paidOf(m,a.id);return `<li class="row ${v?'on':''}">
+    <button class="rm" data-act="tog" data-id="${esc(a.id)}">${av(a)}<span class="nm"><div>${esc(a.name)}${unpaid?'<span class="dot" title="Abonament neachitat"></span>':''}</div><small>${esc(a.grade||'fără grad')}</small></span><span class="ck">${v?IC.chk:''}</span></button>
+    ${v?`<div class="rate">${[1,2,3,4].map(k=>`<button class="r${k} ${v.r===k?'sel':''}" data-act="rate" data-id="${esc(a.id)}" data-k="${k}">${RT[k].s}</button>`).join('')}<button class="nb ${v.n?'has':''}" data-act="note" data-id="${esc(a.id)}" aria-label="Notă">${IC.pen}</button></div>${v.n?`<p class="note">${esc(v.n)}</p>`:''}`:''}
+  </li>`}).join('')}</ul>`:'<p class="empty">Grupa nu are sportivi. Îi adaugi din tabul Sportivi.</p>'}
+  <p class="muted" style="font-size:13.5px;margin-top:12px">Atinge numele pentru prezent, apoi alege cum a lucrat. Punctul roșu: abonamentul pe ${esc(fmtM(m).toLowerCase())} nu e achitat.</p>`;
+}
+
+function vAth(){
+  const all_=athList(),ix=attIndex(),m=today().slice(0,7);
+  const q=st.q.trim().toLowerCase();
+  const counts={};all_.forEach(a=>(a.groups||[]).forEach(g=>counts[g]=(counts[g]||0)+1));
+  const L=all_.filter(a=>(!st.ag||(a.groups||[]).includes(st.ag))&&(!q||(a.name||'').toLowerCase().includes(q)||(a.phone||'').includes(q))&&(!st.miss||a.active!==false&&(st.miss==='any'?missOf(a).length:missOf(a).includes(st.miss))));
+  const act=all_.filter(a=>a.active!==false),mc=k=>act.filter(a=>k==='any'?missOf(a).length:missOf(a).includes(k)).length;
+  return `<div class="bar"><input class="f" id="q" type="search" placeholder="Caută după nume sau telefon" value="${esc(st.q)}" autocomplete="off"><button class="btn" data-act="new">+ Adaugă</button></div>
+  ${groupChips(st.ag,'ag',true,counts)}
+  <div class="chips"><span class="muted" style="align-self:center;font-size:14px;flex:none">Lipsă:</span>${MISS.map(([k,n])=>`<button class="chip ${st.miss===k?'on':''}" data-act="miss" data-id="${k}">${n}<b>${mc(k)}</b></button>`).join('')}</div>
+  <p class="muted" style="font-size:14px;margin:0 0 8px">${L.length} sportivi${st.miss?` · <button class="btn sec sm" style="min-height:30px" data-act="miss" data-id="${st.miss}">Arată toți</button>`:''}</p>
+  ${L.length?`<ul class="list">${L.map(a=>{const n=(ix[a.id]||[]).filter(x=>x.d.startsWith(m)).length;const p=paidOf(m,a.id);return `<li class="row"><button class="rm" data-act="prof" data-id="${esc(a.id)}">${av(a)}<span class="nm"><div>${esc(a.name)}</div><small>${esc(a.grade||'fără grad')} · ${esc((a.groups||[]).map(gName).filter(Boolean).join(', ')||'fără grupă')}${a.active===false?' · inactiv':''}</small></span><span style="display:grid;justify-items:end;gap:4px"><span class="pill ${p?'ok':'no'}">${p?'Achitat':'Neachitat'}</span><small class="muted">${n} antr.</small></span></button>${st.miss?`<div style="display:flex;gap:8px;align-items:center;padding:0 12px 10px"><small style="flex:1;color:#ff8a8c">Lipsește: ${esc(missTxt(a).join(', '))}</small>${waNum(a.phone)?`<a class="wa" href="${esc(waLink(a.phone,`Bună ziua! Pentru ${a.name} mai avem nevoie de: ${missTxt(a).join(', ')}. Vă rugăm să ni le trimiteți/aduceți cât mai curând. Mulțumim! – CS Sonkeifree`))}" target="_blank" rel="noopener" aria-label="Cere pe WhatsApp">${IC.wa}</a>`:''}</div>`:''}</li>`}).join('')}</ul>`:'<p class="empty">Niciun sportiv găsit.</p>'}`;
+}
+
+function vPay(){
+  const m=st.pm,P=(one('payments',m)||{}).p||{};
+  const base=athList().filter(a=>a.active!==false&&(!st.pg||(a.groups||[]).includes(st.pg)));
+  const paid=base.filter(a=>P[a.id]),unp=base.filter(a=>!P[a.id]);
+  const sum=paid.reduce((s,a)=>s+(Number(P[a.id].a)||0),0),rest=unp.reduce((s,a)=>s+feeOf(a),0);
+  const L=st.pf==='no'?unp:st.pf==='ok'?paid:base;
+  const fee=settings().fee;
+  return `<div class="bar"><button class="ib" data-act="pm" data-n="-1" aria-label="Luna anterioară">‹</button><div class="datebox">${esc(fmtM(m))}</div><button class="ib" data-act="pm" data-n="1" aria-label="Luna următoare">›</button></div>
+  ${groupChips(st.pg,'pg',true)}
+  ${!fee?'<div class="banner">Setează taxa lunară standard în tabul Club, ca suma să se completeze singură.</div>':''}
+  <div class="kv" style="margin-bottom:10px"><div><small>Achitat</small><b>${paid.length} / ${base.length}</b></div><div><small>Încasat</small><b>${sum} lei</b></div><div><small>De încasat</small><b>${rest} lei</b></div></div>
+  <div class="chips">${[['all','Toți'],['no','Neachitat'],['ok','Achitat']].map(([k,t])=>`<button class="chip ${st.pf===k?'on':''}" data-act="pf" data-id="${k}">${t}</button>`).join('')}<button class="chip" data-act="copyUnpaid">Copiază lista neachitați</button></div>
+  ${L.length?`<ul class="list">${L.map(a=>{const p=P[a.id];const t=`Bună ziua! Vă reamintim că abonamentul la karate pentru ${fmtM(m).toLowerCase()}${feeOf(a)?` (${feeOf(a)} lei)`:''} nu este încă achitat pentru ${a.name}. Mulțumim! – CS Sonkeifree`;return `<li class="row" style="display:flex;align-items:center;padding-right:10px;gap:8px"><button class="rm" data-act="prof" data-id="${esc(a.id)}" style="flex:1">${av(a)}<span class="nm"><div>${esc(a.name)}</div><small>${esc((a.groups||[]).map(gName).join(', '))}</small></span></button>
+   ${p?`<button class="pill ok" style="border:0" data-act="paysheet" data-id="${esc(a.id)}">${esc(p.a)} lei · ${esc(fmtD(p.d))}</button>`:`${waNum(a.phone)?`<a class="wa" href="${esc(waLink(a.phone,t))}" target="_blank" rel="noopener" aria-label="Reamintire pe WhatsApp">${IC.wa}</a>`:''}<button class="btn sm" data-act="paysheet" data-id="${esc(a.id)}">Încasează</button>`}</li>`}).join('')}</ul>`:'<p class="empty">Nimeni în această listă.</p>'}`;
+}
+
+function msgTarget(to){if(to==='all')return 'Toți sportivii';if(to&&to.startsWith('g:'))return gName(to.slice(2))||'Grupă ștearsă';if(to&&to.startsWith('a:'))return (all('athletes')[to.slice(2)]||{}).name||'Sportiv șters';return ''}
+function vMsg(){
+  const M=Object.entries(all('messages')).map(([id,x])=>({id,...x})).sort((a,b)=>(b.t||0)-(a.t||0));
+  return `<h2 class="sec-t">Anunțuri</h2><div class="card"><h3>Anunț nou</h3>
+  <label class="l" for="mTo">Pentru</label><select class="f" id="mTo"><option value="all">Toți sportivii</option>${groupsList().map(g=>`<option value="g:${esc(g.id)}">${esc(g.name)}</option>`).join('')}</select>
+  <label class="l" for="mTx">Mesaj</label><textarea class="f" id="mTx" placeholder="Ex.: Sâmbătă 13 decembrie avem examen de grad la 10:00."></textarea>
+  <div class="acts"><button class="btn" data-act="postMsg">Publică anunțul</button></div>
+  <p class="muted" style="font-size:13.5px;margin:10px 0 0">Sportivii cu acces îl văd în fișa lor. Ca să-l trimiți și pe WhatsApp, folosește butonul de la fiecare anunț.</p></div>
+  ${M.length?M.slice(0,8).map(x=>`<div class="card"><div class="ph"><span class="pill g">${esc(msgTarget(x.to))}</span><small class="muted">${esc(fmtDY(x.d))}</small></div><p style="white-space:pre-wrap;margin:8px 0">${esc(x.text)}</p>
+   <div class="acts" style="margin-top:6px"><button class="btn sec sm" data-act="copyMsg" data-id="${esc(x.id)}">Copiază</button><a class="btn sec sm" href="https://wa.me/?text=${esc(encodeURIComponent(x.text))}" target="_blank" rel="noopener">WhatsApp</a><button class="btn sec sm" data-act="delMsg" data-id="${esc(x.id)}">Șterge</button></div></div>`).join(''):'<p class="empty">Niciun anunț încă.</p>'}`;
+}
+
+function vClub(){
+  const G=groupsList(),A=athList(),y=String(new Date().getFullYear());
+  const CY=compList().filter(c=>(c.date||'').startsWith(y));
+  const fm=f=>medals(CY.filter(c=>c.fed===f).flatMap(c=>c.entries||[]));
+  const linked=A.filter(a=>a.portalUid).length;
+  return `<h2 class="sec-t" style="margin-top:24px">Club</h2><div class="card"><h3>Taxa lunară standard</h3><div class="bar"><input class="f" id="feeIn" type="number" inputmode="numeric" min="0" placeholder="ex. 150" value="${esc(settings().fee||'')}"><span>lei</span><button class="btn" data-act="saveFee">Salvează</button></div><p class="muted" style="font-size:13.5px;margin:4px 0 0">Poți pune altă sumă la fiecare sportiv din fișa lui (frați, reduceri).</p></div>
+  <div class="card"><h3>Grupe <button class="btn sm" data-act="grpEdit" data-id="">+ Grupă</button></h3><ul class="hist">${G.map(g=>`<li><span style="flex:1"><b>${esc(g.name)}</b> <span class="muted">· ${membersOf(g.id).length} sportivi</span><br><small class="muted">${esc([g.place,g.schedule].filter(Boolean).join(' · '))}</small></span><button class="btn sec sm" data-act="grpEdit" data-id="${esc(g.id)}">Editează</button></li>`).join('')}</ul></div>
+  <div class="card"><h3>Medalii ${esc(y)}</h3>${FEDS.map(f=>{const m=fm(f);return `<p style="margin:6px 0"><b>${f}</b> <span class="muted">· ${CY.filter(c=>c.fed===f).length} competiții</span><br>${m[0]}× locul 1 · ${m[1]}× locul 2 · ${m[2]}× locul 3</p>`}).join('')}</div>
+  <div class="card"><h3>Conturi pentru sportivi</h3><p style="margin:0 0 6px">Sportivii sau părinții intră în aplicație cu utilizator și parolă și își văd doar fișa lor. Nu pot modifica nimic.</p>
+  <p style="margin:0;font-size:15px">Contul îl creezi din fișa sportivului, cu <b>Creează cont</b>. ${linked} sportivi au cont.</p></div>
+  <div class="card"><h3>Siguranță și cont</h3><p class="muted" style="font-size:14px;margin:0 0 8px">Descarcă din când în când o copie a tuturor datelor.</p>
+  <div class="acts" style="margin-top:0"><button class="btn sec" data-act="exportData">Descarcă copie de siguranță</button><label class="btn sec">Importă date<input type="file" accept=".json,application/json" id="impIn" hidden></label><button class="btn sec" data-act="logout">Ieși din cont</button></div><p class="muted" style="font-size:13px;margin:8px 0 0">Conectat ca ${esc(me.email||'')}</p></div>`;
+}
+
+/* ---------- SHEETS ---------- */
+function openSheet(type,arg,refresh){
+  st.sheet={type,arg,live:['prof','comp','ev'].includes(type)};
+  const p=$('#panel');const fn=SH[type];if(!fn)return;
+  const top=p.scrollTop;p.innerHTML=fn(arg);$('#sheet').hidden=false;if(refresh)p.scrollTop=top;
+  if(!refresh){const i=p.querySelector('input.f,textarea.f');if(i&&type!=='prof'&&matchMedia('(min-width:700px)').matches)i.focus()}
+}
+function closeSheet(){st.sheet=null;$('#sheet').hidden=true;$('#panel').innerHTML=''}
+const close='<button class="ib" data-act="close" aria-label="Închide">×</button>';
+const SH={
+ prof(id){
+  const a=one('athletes',id);if(!a)return `<div class="ph"><h2>Sportiv șters</h2>${close}</div>`;
+  const ix=(attIndex()[id]||[]),m=today().slice(0,7);
+  const last30=ix.filter(x=>x.d>=addDays(today(),-30));const rated=ix.slice(0,20).filter(x=>x.r);
+  const avg=rated.length?(rated.reduce((s,x)=>s+x.r,0)/rated.length):0;
+  const months=Array.from({length:6},(_,i)=>addM(m,-5+i));
+  return `<div class="ph"><span></span>${close}</div>
+  <div class="big"><label style="position:relative;cursor:pointer" title="Schimbă poza">${av(a)}<span style="position:absolute;right:-2px;bottom:-2px;background:var(--red);color:#fff;border-radius:50%;width:28px;height:28px;display:grid;place-items:center">${IC.pen}</span><input type="file" accept="image/*" hidden data-qphoto="${esc(id)}"></label><div><h2>${esc(a.name)}</h2><div class="muted" style="font-size:14.5px">${esc((a.groups||[]).map(gName).join(', ')||'fără grupă')}${a.active===false?' · inactiv':''}</div></div></div>
+  <div class="kv k4"><div><small>Grad</small><b>${esc(a.grade||'–')}</b></div><div><small>Vârstă</small><b>${a.birth?age(a.birth)+' ani':'–'}</b></div><div><small>Greutate</small><b>${a.weight?esc(a.weight)+' kg':'–'}</b></div><div><small>Înălțime</small><b>${a.height?esc(a.height)+' cm':'–'}</b></div></div>
+  <div class="kv" style="margin-top:8px"><div><small>Antrenamente luna aceasta</small><b>${ix.filter(x=>x.d.startsWith(m)).length}</b></div><div><small>Ultimele 30 zile</small><b>${last30.length}</b></div><div><small>Evaluare medie</small><b>${avg?RT[Math.round(avg)].s:'–'}</b></div></div>
+  <p style="margin:12px 0 0;font-size:15px">${a.birth?`Născut(ă): <b>${esc(fmtDY(a.birth))}</b><br>`:''}${a.phone?`Telefon: <b>${esc(a.phone)}</b> ${waNum(a.phone)?`<a href="${esc(waLink(a.phone,''))}" target="_blank" rel="noopener">WhatsApp</a>`:''}`:''}</p>
+  <div class="acts"><button class="btn" data-act="edit" data-id="${esc(id)}">Editează datele</button><button class="btn sec" data-act="exam" data-id="${esc(id)}">+ Examen</button><button class="btn sec" data-act="amsg" data-id="${esc(id)}">Mesaj</button></div>
+  <div class="card" style="margin-top:14px"><h3>Acte sportiv</h3>${DOCS.map(([k,n])=>{const s2=docSt(a,k),u=(((a.docs||{})[k])||{}).until;return `<div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)"><span style="flex:1"><b>${n}</b><br><small class="muted">${s2==='no'?'Nu are':s2==='exp'?'Expirată pe '+esc(fmtDY(u)):u?'Valabilă până pe '+esc(fmtDY(u)):'Are'}</small></span><button class="pill ${s2==='ok'?'ok':s2==='soon'?'g':'no'}" style="border:0;min-height:36px" data-act="docTog" data-id="${esc(id)}" data-k="${k}">${s2==='no'?'Nu':s2==='exp'?'Expirată':s2==='soon'?'Expiră curând':'Da'}</button></div>`}).join('')}<p class="muted" style="font-size:13.5px;margin:6px 0 0">Atinge ca să schimbi Da/Nu. Data de expirare o pui din Editează datele.</p></div>
+  <div class="card"><h3>Abonament</h3><div class="months">${months.map(mm=>{const p=paidOf(mm,id);return `<span class="pill ${p?'ok':'no'}">${esc(fmtMs(mm))} ${p?esc(p.a)+' lei':'–'}</span>`}).join('')}</div><p class="muted" style="font-size:14px;margin:8px 0 0">Taxă: ${feeOf(a)?feeOf(a)+' lei/lună':'nesetată'}${a.fee?' (personalizată)':''}</p></div>
+  <div class="card"><h3>Antrenamente</h3><div class="legend">${[1,2,3,4].map(k=>`<span class="bg${k}">${RT[k].t}</span>`).join('')}</div>${ix.length?`<ul class="hist">${ix.slice(0,15).map(x=>`<li><span class="d">${esc(fmtD(x.d))}</span><span style="flex:1">${esc(gName(x.g))}${x.n?`<br><small class="muted">${esc(x.n)}</small>`:''}</span>${x.r?`<span class="pill bg${x.r}" style="color:#fff">${RT[x.r].s}</span>`:'<span class="pill g">prezent</span>'}</li>`).join('')}</ul>`:'<p class="muted">Nicio prezență înregistrată.</p>'}</div>
+  <div class="card"><h3>Examene de grad</h3>${(a.exams||[]).length?`<ul class="hist">${[...a.exams].sort((x,y)=>y.d.localeCompare(x.d)).map((e,i)=>`<li><span class="d">${esc(fmtDY(e.d))}</span><b style="flex:1">${esc(e.g)}</b><button class="btn sec sm" data-act="delExam" data-id="${esc(id)}" data-k="${esc(e.d+'|'+e.g)}">Șterge</button></li>`).join('')}</ul>`:'<p class="muted">Adaugă data și gradul la următorul examen.</p>'}</div>
+  ${(()=>{const R=resultsOf(id),md=medals(R);return `<div class="card"><h3>Competiții</h3>${medalTxt(md)?`<p style="margin:0 0 6px"><b>${esc(medalTxt(md))}</b></p>`:''}${R.length?`<ul class="hist">${R.map(r=>`<li><span class="d">${esc(fmtDY(r.d))}</span><button class="rm" style="padding:0;min-height:0;flex:1" data-act="comp" data-id="${esc(r.cid)}"><span class="nm"><div>${esc(r.comp)} <span class="muted" style="font-weight:500">· ${esc(r.fed)}</span></div><small>${esc([r.probe,r.cat,tTxt(r)].filter(Boolean).join(' · '))}</small>${r.obs?`<small style="font-style:italic;white-space:pre-wrap">${esc(r.obs)}</small>`:''}</span></button><span class="pill ${placeN(r.place)?'ok':'g'}">${esc(r.place||'înscris')}</span></li>`).join('')}</ul>`:'<p class="muted">Îl înscrii din tabul Evenimente.</p>'}</div>`})()}
+  ${(()=>{const V=eventsOf(id);return V.length?`<div class="card"><h3>Cantonamente și evenimente</h3><ul class="hist">${V.map(v=>`<li><span class="d">${esc(fmtD(v.from))}</span><button class="rm" style="padding:0;min-height:0;flex:1" data-act="ev" data-id="${esc(v.id)}"><span class="nm"><div>${esc(v.name)}</div><small>${esc(v.type)} · ${v.due} lei${v.trOn?(v.tr?' · cu transport':' · fără transport'):''}</small></span></button><span class="pill ${v.paid?'ok':'no'}">${v.paid?'Achitat':'Neachitat'}</span></li>`).join('')}</ul></div>`:''})()}
+  <div class="card"><h3>Observații <small class="muted" style="font:500 13px Barlow">doar pentru antrenor</small></h3><p style="white-space:pre-wrap;margin:0">${esc(a.notes||'—')}</p></div>
+  <div class="card"><h3>Cont sportiv</h3>${a.portalUid?`<p style="margin:0 0 8px"><span class="pill ok">Cont activ</span> Utilizator: <b>${esc(a.login||'')}</b></p><p class="muted" style="font-size:14px;margin:0 0 8px">Dacă și-a uitat parola, oprește contul și creează unul nou.</p><button class="btn sec sm" data-act="revoke" data-id="${esc(id)}">Oprește contul</button>`:`<p class="muted" style="font-size:14px;margin:0 0 8px">Sportivul sau părintele va intra cu utilizator și parolă și își va vedea doar fișa lui.</p><button class="btn sm" data-act="accNew" data-id="${esc(id)}">Creează cont</button>`}</div>
+  <div class="acts"><button class="btn sec" data-act="delAth" data-id="${esc(id)}" style="color:var(--red)">Șterge sportivul</button></div>`;
+ },
+ edit(id){
+  const a=id?one('athletes',id)||{}:{active:true,groups:st.ag?[st.ag]:(st.tab==='att'&&st.grp?[st.grp]:[])};
+  st.photo=a.photo||'';
+  return `<div class="ph"><h2>${id?'Editează':'Sportiv nou'}</h2>${close}</div>
+  <form id="fAth" data-id="${esc(id||'')}">
+  <div class="photoIn"><span id="phPrev">${av({...a,photo:st.photo})}</span><label class="btn sec sm">Alege poză<input type="file" id="phIn" accept="image/*" hidden></label>${a.photo?'<button type="button" class="btn sec sm" data-act="rmPhoto">Scoate poza</button>':''}</div>
+  <label class="l" for="eN">Nume și prenume *</label><input class="f" id="eN" required value="${esc(a.name||'')}">
+  <div class="g2"><div><label class="l" for="eG">Grad</label><input class="f" id="eG" list="grList" value="${esc(a.grade||'')}" placeholder="ex. 7 Kyu"></div><div><label class="l" for="eB">Data nașterii</label><input class="f" id="eB" type="date" value="${esc(a.birth||'')}"></div>
+  <div><label class="l" for="eW">Greutate (kg)</label><input class="f" id="eW" type="number" step="0.1" inputmode="decimal" value="${esc(a.weight||'')}"></div><div><label class="l" for="eH">Înălțime (cm)</label><input class="f" id="eH" type="number" inputmode="numeric" value="${esc(a.height||'')}"></div>
+  <div><label class="l" for="eP">Telefon</label><input class="f" id="eP" type="tel" value="${esc(a.phone||'')}"></div><div><label class="l" for="eF">Taxă lunară (lei)</label><input class="f" id="eF" type="number" inputmode="numeric" value="${esc(a.fee||'')}" placeholder="${esc(settings().fee||'standard')}"></div></div>
+  <label class="l">Grupe</label><div class="gsel">${groupsList().map(g=>`<label><input type="checkbox" name="eGr" value="${esc(g.id)}" ${(a.groups||[]).includes(g.id)?'checked':''}>${esc(g.name)}</label>`).join('')}</div>
+  <label class="l">Acte sportiv</label>${DOCS.map(([k,n])=>{const d=((a.docs||{})[k])||{};return `<div style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><label style="flex:1;display:flex;gap:8px;align-items:center;font-size:15px"><input type="checkbox" id="dk_${k}" ${d.ok?'checked':''} style="width:20px;height:20px;accent-color:var(--red)">${n}</label><input class="f" type="date" id="du_${k}" value="${esc(d.until||'')}" style="width:auto;flex:none" aria-label="${n} valabilă până la"></div>`}).join('')}<p class="muted" style="font-size:13px;margin:0">Data din dreapta: valabil până la (opțional).</p>
+  <label class="l" for="eO">Observații (doar pentru antrenor)</label><textarea class="f" id="eO" placeholder="Accidentări, ce are de lucrat, comportament…">${esc(a.notes||'')}</textarea>
+  <label class="l" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="eA" ${a.active!==false?'checked':''} style="width:20px;height:20px;accent-color:var(--red)"> Activ (apare la prezență și plăți)</label>
+  <div class="acts"><button class="btn" type="submit">Salvează</button><button class="btn sec" type="button" data-act="${id?'prof':'close'}" data-id="${esc(id||'')}">Renunță</button></div></form>
+  <datalist id="grList">${GRADES.map(g=>`<option value="${g}">`).join('')}</datalist>`;
+ },
+ note(aid){const s=one('sessions',st.date+'_'+st.grp)||{att:{}};const v=(s.att||{})[aid]||{};const a=one('athletes',aid)||{};
+  return `<div class="ph"><h2>Notă – ${esc(a.name)}</h2>${close}</div><p class="muted" style="margin:0">${esc(fmtDay(st.date))}. Sportivul vede nota în fișa lui.</p><textarea class="f" id="nTx" style="margin-top:10px" placeholder="ex. A lucrat foarte bine la kata">${esc(v.n||'')}</textarea><div class="acts"><button class="btn" data-act="saveNote" data-id="${esc(aid)}">Salvează</button></div>`},
+ paysheet(aid){const a=one('athletes',aid)||{},p=paidOf(st.pm,aid);
+  return `<div class="ph"><h2>${esc(a.name)}</h2>${close}</div><p class="muted" style="margin:0">Abonament ${esc(fmtM(st.pm).toLowerCase())}</p>
+  <div class="g2"><div><label class="l" for="pA">Sumă (lei)</label><input class="f" id="pA" type="number" inputmode="numeric" value="${esc(p?p.a:(feeOf(a)||''))}"></div><div><label class="l" for="pD">Data plății</label><input class="f" id="pD" type="date" value="${esc(p?p.d:today())}"></div></div>
+  <div class="acts"><button class="btn" data-act="savePay" data-id="${esc(aid)}">${p?'Salvează':'Marchează achitat'}</button>${p?`<button class="btn sec" data-act="undoPay" data-id="${esc(aid)}">Anulează plata</button>`:''}</div>`},
+ exam(aid){const a=one('athletes',aid)||{};return `<div class="ph"><h2>Examen – ${esc(a.name)}</h2>${close}</div>
+  <div class="g2"><div><label class="l" for="xD">Data examenului</label><input class="f" id="xD" type="date" value="${today()}"></div><div><label class="l" for="xG">Grad obținut</label><input class="f" id="xG" list="grList2" placeholder="ex. 6 Kyu"></div></div><datalist id="grList2">${GRADES.map(g=>`<option value="${g}">`).join('')}</datalist>
+  <p class="muted" style="font-size:14px">Gradul curent se schimbă automat în cel nou.</p><div class="acts"><button class="btn" data-act="saveExam" data-id="${esc(aid)}">Salvează</button></div>`},
+ comp(cid){
+  const c=one('competitions',cid);if(!c)return `<div class="ph"><h2>Competiție ștearsă</h2>${close}</div>`;
+  const E=c.entries||[],AT=all('athletes'),md=medals(E);
+  const _P=['Kata','Sanbon Kumite','Ippon Kumite','Kihon','Kumite Shobu Ippon','Kumite Shobu Nihon','Kumite Shobu Sanbon','Kata duo','Kata echipe','Kumite echipe'];
+  return `<div class="ph"><span class="pill ${c.fed==='WUKF'?'g':'no'}">${esc(c.fed||'Altă')}</span>${close}</div>
+  <h2 style="font-size:28px">${esc(c.name)}</h2><p class="muted" style="margin:4px 0 0">${esc(fmtDY(c.date))}${c.place?' · '+esc(c.place):''}</p>${c.notes?`<p style="white-space:pre-wrap;margin:6px 0 0">${esc(c.notes)}</p>`:''}
+  ${trPer(c)?`<p style="margin:6px 0 0">Deplasare: <b>${trPer(c)} lei</b> / sportiv <span class="muted">(${[['tr','transport'],['caz','cazare'],['alt','alte']].filter(([k])=>+(c.travel||{})[k]).map(([k,n])=>n+' '+(+c.travel[k])).join(' + ')})</span></p>`:''}
+  <div class="kv" style="margin-top:10px"><div><small>Sportivi înscriși</small><b>${new Set(E.map(e=>e.aid)).size}</b></div><div><small>Locul 1 / 2 / 3</small><b>${md.join(' / ')}</b></div></div>
+  ${(()=>{const f=feeSum(c);const fe=c.fees||{};return f.due?`<div class="kv" style="margin-top:8px"><div><small>${f.tdue?'Total (taxe + deplasare)':'Taxe total'}</small><b>${f.due} lei</b></div><div><small>Încasat</small><b style="color:var(--ok)">${f.paid} lei</b></div><div><small>Rest</small><b style="color:${f.rest?'#ff6b6e':'var(--ok)'}">${f.rest} lei</b></div></div>`:`<p class="muted" style="font-size:14px;margin:8px 0 0">${fe.entry||fe.perProbe?'':'Taxele le setezi din Editează.'}</p>`})()}
+  <div class="acts"><button class="btn" data-act="enroll" data-id="${esc(cid)}">+ Înscrie sportivi</button><button class="btn sec" data-act="copyEnt" data-id="${esc(cid)}">Copiază lista</button><button class="btn sec" data-act="compEdit" data-id="${esc(cid)}">Editează</button></div>
+  <datalist id="prList">${PROBES.map(p=>`<option value="${p}">`).join('')}</datalist>
+  ${E.length?`<ul class="list" style="margin-top:14px">${[...new Set(E.map(e=>e.aid))].map(aid=>{const a=AT[aid]||{name:'(sportiv șters)'};const dw=docWarn(a);const mine=E.filter(e=>e.aid===aid);return `<li class="row" style="padding:10px 12px">
+   <div style="display:flex;gap:10px;align-items:center">${av(a)}<span class="nm"><div>${esc(a.name)}</div><small>${esc([a.grade,a.birth?age(a.birth)+' ani':'',a.weight?a.weight+' kg':''].filter(Boolean).join(' · ')||'—')} · ${mine.length} ${mine.length===1?'probă':'probe'}${dw?` · <span style="color:var(--red)">${esc(dw)}</span>`:''}</small></span><button class="ib" style="width:38px;height:38px" data-act="athOut" data-id="${esc(cid)}" data-k="${esc(aid)}" aria-label="Scoate sportivul din competiție">×</button></div>
+   ${(()=>{const ef=+(c.fees||{}).entry||0,fs=feeSum(c,aid);const tp=trPer(c),dp=(c.dep||{})[aid]||{},on=depOn(c,aid);return (ef||fs.due||tp)?`<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px">${tp?`<label class="pill ${on?'g':''}" style="display:flex;gap:6px;align-items:center;cursor:pointer;border:1px solid var(--line)"><input type="checkbox" data-dep="${esc(aid)}" data-k="on" data-cid="${esc(cid)}" ${on?'checked':''} style="accent-color:var(--red)">Deplasare ${tp} lei</label>${on?`<label class="pill ${dp.paid?'ok':'no'}" style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" data-dep="${esc(aid)}" data-k="paid" data-cid="${esc(cid)}" ${dp.paid?'checked':''} style="accent-color:var(--red)">${dp.paid?'Deplasare achitată':'Deplasare neachitată'}</label>`:''}`:''}${ef?`<label class="pill ${(c.part||{})[aid]?'ok':'no'}" style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" data-part="${esc(aid)}" data-cid="${esc(cid)}" ${(c.part||{})[aid]?'checked':''} style="accent-color:var(--red)">Participare ${ef} lei</label>`:''}<span style="margin-left:auto;font-weight:600">Total ${fs.due} lei${fs.rest?` · <span style="color:#ff6b6e">rest ${fs.rest}</span>`:' · <span style="color:var(--ok)">achitat</span>'}</span></div>`:''})()}
+   ${mine.map((e,n)=>`<div style="border-top:1px solid var(--line);margin-top:10px;padding-top:8px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b style="font-size:14px">Proba ${n+1}</b>${mine.length>1?`<button class="btn sec sm" style="min-height:32px" data-act="entDel" data-id="${esc(cid)}" data-k="${esc(e.id)}">Scoate proba</button>`:''}</div>
+    <div class="g2"><input class="f" list="prList" placeholder="Probă (Kata, Kihon…)" value="${esc(e.probe||'')}" data-cid="${esc(cid)}" data-eid="${esc(e.id)}" data-f="probe"><input class="f" placeholder="Categorie (ex. U12 -40 kg)" value="${esc(e.cat||'')}" data-cid="${esc(cid)}" data-eid="${esc(e.id)}" data-f="cat"></div>
+    <div class="g2" style="margin-top:8px"><label><small class="muted">Tatami</small><input class="f" inputmode="numeric" placeholder="ex. 2" value="${esc(e.tatami||'')}" data-cid="${esc(cid)}" data-eid="${esc(e.id)}" data-f="tatami" aria-label="Tatami"></label><label><small class="muted">Ora</small><input class="f" type="time" value="${esc(e.ora||'')}" data-cid="${esc(cid)}" data-eid="${esc(e.id)}" data-f="ora" aria-label="Ora" style="color-scheme:dark"></label></div>
+    <select class="f" style="margin-top:8px" data-cid="${esc(cid)}" data-eid="${esc(e.id)}" data-f="place"><option value="">Rezultat: încă nu</option>${PLACES.map(p=>`<option ${e.place===p?'selected':''}>${p}</option>`).join('')}</select>
+    <div style="display:flex;gap:8px;align-items:center;margin-top:8px"><label style="flex:1"><small class="muted">Taxă probă (lei)</small><input class="f" type="number" inputmode="numeric" min="0" placeholder="${pFee(c,{...e,fee:''})}" value="${esc(e.fee??'')}" data-cid="${esc(cid)}" data-eid="${esc(e.id)}" data-f="fee"></label><label class="pill ${e.paid?'ok':'no'}" style="display:flex;gap:6px;align-items:center;cursor:pointer;margin-top:18px;min-height:40px"><input type="checkbox" data-cid="${esc(cid)}" data-eid="${esc(e.id)}" data-f="paid" ${e.paid?'checked':''} style="accent-color:var(--red);width:18px;height:18px">${e.paid?'Achitat':'Neachitat'}</label></div>
+    <textarea class="f" style="margin-top:8px;min-height:60px" placeholder="Observație: ce a mers bine, ce greșeli am văzut…" data-cid="${esc(cid)}" data-eid="${esc(e.id)}" data-f="obs">${esc(e.obs||'')}</textarea></div>`).join('')}
+   <button class="btn sec sm" style="margin-top:10px;width:100%" data-act="entDup" data-id="${esc(cid)}" data-k="${esc(mine[mine.length-1].id)}">+ Adaugă încă o probă</button>
+  </li>`}).join('')}</ul>`:'<p class="empty">Niciun sportiv înscris încă.</p>'}`;
+ },
+ compEdit(cid){const c=cid?one('competitions',cid)||{}:{fed:st.cf&&st.cf!=='alt'?st.cf:'SKDUN',date:today()};return `<div class="ph"><h2>${cid?'Editează competiția':'Competiție nouă'}</h2>${close}</div>
+  <label class="l" for="kF">Federație</label><select class="f" id="kF">${[...FEDS,'Altă'].map(f=>`<option ${c.fed===f?'selected':''}>${f}</option>`).join('')}</select>
+  <label class="l" for="kN">Numele competiției</label><input class="f" id="kN" value="${esc(c.name||'')}" placeholder="ex. Campionatul Național SKDUN">
+  <div class="g2"><div><label class="l" for="kD">Data</label><input class="f" id="kD" type="date" value="${esc(c.date||'')}"></div><div><label class="l" for="kP">Locația</label><input class="f" id="kP" value="${esc(c.place||'')}" placeholder="ex. București"></div></div>
+  <div class="g2"><div><label class="l" for="kFe">Taxă participare / sportiv</label><input class="f" id="kFe" type="number" inputmode="numeric" min="0" placeholder="0" value="${esc((c.fees||{}).entry??'')}"></div><div><label class="l" for="kFp">Taxă / probă</label><input class="f" id="kFp" type="number" inputmode="numeric" min="0" placeholder="0" value="${esc((c.fees||{}).perProbe??'')}"></div></div>
+  <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600;color:#ddd">Taxe diferite pe anumite probe</summary><p class="muted" style="font-size:13.5px;margin:6px 0">Completează doar unde taxa e alta decât taxa pe probă.</p>${PROBES.map((p,i)=>`<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><span style="flex:1;font-size:15px">${p}</span><input class="f" type="number" inputmode="numeric" min="0" data-pf="${esc(p)}" value="${esc(((c.fees||{}).probes||{})[p]??'')}" style="width:110px;flex:none" placeholder="lei"></div>`).join('')}</details>
+  <label class="l">Costuri deplasare / sportiv (lei)</label><div class="g2" style="grid-template-columns:repeat(3,minmax(0,1fr))"><label><small class="muted">Transport</small><input class="f" id="kTt" type="number" inputmode="numeric" min="0" placeholder="0" value="${esc((c.travel||{}).tr??'')}"></label><label><small class="muted">Cazare</small><input class="f" id="kTc" type="number" inputmode="numeric" min="0" placeholder="0" value="${esc((c.travel||{}).caz??'')}"></label><label><small class="muted">Alte (masă…)</small><input class="f" id="kTa" type="number" inputmode="numeric" min="0" placeholder="0" value="${esc((c.travel||{}).alt??'')}"></label></div>
+  <p class="muted" style="font-size:13.5px;margin:6px 0 0">Pentru competițiile cu deplasare (ex. internaționale). Lasă gol dacă nu e cazul.</p>
+  <label class="l" for="kO">Detalii (termen înscriere, regulament…)</label><textarea class="f" id="kO">${esc(c.notes||'')}</textarea>
+  <div class="acts"><button class="btn" data-act="saveComp" data-id="${esc(cid||'')}">Salvează</button>${cid?`<button class="btn sec" data-act="delComp" data-id="${esc(cid)}" style="color:var(--red)">Șterge competiția</button>`:''}</div>`},
+ enroll(cid){st.enSel=new Set();st.enQ='';st.enG='';return `<div class="ph"><h2>Înscrie sportivi</h2>${close}</div>
+  <input class="f" id="enQ" type="search" placeholder="Caută sportiv" autocomplete="off">
+  <div class="chips" id="enG" style="margin-top:8px"></div>
+  <div id="enList"></div>
+  <div class="acts" style="position:sticky;bottom:0;background:var(--bg);padding:10px 0 0"><button class="btn" data-act="enrollOk" data-id="${esc(cid)}" id="enBtn">Înscrie</button></div>`},
+ ev(id){
+  const v=one('events',id);if(!v)return `<div class="ph"><h2>Eveniment șters</h2>${close}</div>`;
+  const P=v.parts||{},AT=all('athletes'),f=evSum(v),trOn=+v.trCost>0;
+  const ids=Object.keys(P).sort((a,b)=>byName(AT[a]||{},AT[b]||{}));
+  return `<div class="ph"><span class="pill g">${esc(v.type||'Eveniment')}</span>${close}</div>
+  <h2 style="font-size:28px">${esc(v.name)}</h2><p class="muted" style="margin:4px 0 0">${esc(evDates(v))}${v.place?' · '+esc(v.place):''}</p>
+  <p style="margin:6px 0 0">Cost: <b>${+v.cost||0} lei</b> / sportiv${trOn?` · Transport: <b>${+v.trCost} lei</b> / sportiv`:''}</p>${v.notes?`<p style="white-space:pre-wrap;margin:6px 0 0" class="muted">${esc(v.notes)}</p>`:''}
+  <div class="kv" style="margin-top:10px"><div><small>Sportivi</small><b>${f.n}</b></div>${trOn?`<div><small>Cu transport</small><b>${f.tr}</b></div>`:''}<div><small>Total</small><b>${f.due} lei</b></div><div><small>Încasat</small><b style="color:var(--ok)">${f.paid} lei</b></div><div><small>Rest</small><b style="color:${f.rest?'#ff6b6e':'var(--ok)'}">${f.rest} lei</b></div></div>
+  <div class="acts"><button class="btn" data-act="enrollEv" data-id="${esc(id)}">+ Adaugă sportivi</button><button class="btn sec" data-act="copyEv" data-id="${esc(id)}">Copiază lista</button><button class="btn sec" data-act="evEdit" data-id="${esc(id)}">Editează</button></div>
+  ${ids.length?`<ul class="list" style="margin-top:14px">${ids.map(aid=>{const a=AT[aid]||{name:'(sportiv șters)'},p=P[aid];return `<li class="row" style="padding:10px 12px"><div style="display:flex;gap:10px;align-items:center">${av(a)}<span class="nm"><div>${esc(a.name)}</div><small>${esc(a.phone||'')}</small></span><b style="white-space:nowrap">${evDue(v,aid)} lei</b><button class="ib" style="width:38px;height:38px" data-act="evOut" data-id="${esc(id)}" data-k="${esc(aid)}" aria-label="Scoate">×</button></div>
+   <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">${trOn?`<label class="pill ${p.tr?'ok':'g'}" style="display:flex;gap:6px;align-items:center;cursor:pointer;min-height:38px"><input type="checkbox" data-ev="${esc(id)}" data-aid="${esc(aid)}" data-f="tr" ${p.tr?'checked':''} style="accent-color:var(--red);width:18px;height:18px">Transport</label>`:''}<label class="pill ${p.paid?'ok':'no'}" style="display:flex;gap:6px;align-items:center;cursor:pointer;min-height:38px"><input type="checkbox" data-ev="${esc(id)}" data-aid="${esc(aid)}" data-f="paid" ${p.paid?'checked':''} style="accent-color:var(--red);width:18px;height:18px">${p.paid?'Achitat':'Neachitat'}</label><input class="f" type="number" inputmode="numeric" min="0" placeholder="Cost special" value="${esc(p.amount??'')}" data-ev="${esc(id)}" data-aid="${esc(aid)}" data-f="amount" style="width:130px;min-height:38px;padding:6px 10px" aria-label="Cost special pentru acest sportiv"></div></li>`}).join('')}</ul>`:'<p class="empty">Niciun sportiv adăugat încă.</p>'}
+  <div class="acts"><button class="btn sec" data-act="delEv" data-id="${esc(id)}" style="color:#ff6b6e">Șterge evenimentul</button></div>`;
+ },
+ evEdit(id){const v=id?one('events',id)||{}:{type:'Cantonament',from:today()};return `<div class="ph"><h2>${id?'Editează':'Eveniment nou'}</h2>${close}</div>
+  <label class="l" for="vT">Tip</label><select class="f" id="vT">${EVT.map(t=>`<option ${v.type===t?'selected':''}>${t}</option>`).join('')}</select>
+  <label class="l" for="vN">Nume</label><input class="f" id="vN" value="${esc(v.name||'')}" placeholder="ex. Cantonament de vară">
+  <div class="g2"><div><label class="l" for="vF">De la</label><input class="f" id="vF" type="date" value="${esc(v.from||'')}"></div><div><label class="l" for="vTo">Până la</label><input class="f" id="vTo" type="date" value="${esc(v.to||'')}"></div></div>
+  <label class="l" for="vP">Locația</label><input class="f" id="vP" value="${esc(v.place||'')}" placeholder="ex. Bran">
+  <div class="g2"><div><label class="l" for="vC">Cost / sportiv (lei)</label><input class="f" id="vC" type="number" inputmode="numeric" min="0" value="${esc(v.cost??'')}" placeholder="0"></div><div><label class="l" for="vR">Transport / sportiv (lei)</label><input class="f" id="vR" type="number" inputmode="numeric" min="0" value="${esc(v.trCost??'')}" placeholder="fără transport"></div></div>
+  <p class="muted" style="font-size:13.5px;margin:6px 0 0">Transportul se adaugă doar la sportivii bifați cu transport.</p>
+  <label class="l" for="vO">Detalii (program, plecare, ce să aducă…)</label><textarea class="f" id="vO">${esc(v.notes||'')}</textarea>
+  <div class="acts"><button class="btn" data-act="saveEv" data-id="${esc(id||'')}">Salvează</button></div>`},
+ accNew(aid){const a=one('athletes',aid)||{};const base=slug(a.name);return `<div class="ph"><h2>Cont pentru ${esc(a.name)}</h2>${close}</div>
+  <label class="l" for="acU">Utilizator</label><input class="f" id="acU" value="${esc(base)}" autocapitalize="none" autocomplete="off">
+  <label class="l" for="acP">Parolă (minim 6 caractere)</label><input class="f" id="acP" value="${esc(pw8())}" autocomplete="off">
+  <p class="muted" style="font-size:14px">Notează parola sau trimite-o pe WhatsApp după creare. Nu o mai poți vedea ulterior.</p>
+  <div class="acts"><button class="btn" data-act="accCreate" data-id="${esc(aid)}" id="acBtn">Creează contul</button></div><div id="acOut"></div>`},
+ amsg(aid){const a=one('athletes',aid)||{};return `<div class="ph"><h2>Mesaj pentru ${esc(a.name)}</h2>${close}</div><textarea class="f" id="amTx" placeholder="Doar acest sportiv vede mesajul în fișa lui."></textarea>
+  <div class="acts"><button class="btn" data-act="saveAmsg" data-id="${esc(aid)}">Publică</button></div>`},
+ grpEdit(gid){const g=gid?one('groups',gid)||{}:{};return `<div class="ph"><h2>${gid?'Editează grupa':'Grupă nouă'}</h2>${close}</div>
+  <label class="l" for="gN">Nume</label><input class="f" id="gN" value="${esc(g.name||'')}"><label class="l" for="gP">Locație</label><input class="f" id="gP" value="${esc(g.place||'')}" placeholder="ex. Brănești – Școala 1"><label class="l" for="gS">Program</label><input class="f" id="gS" value="${esc(g.schedule||'')}" placeholder="ex. Luni 18:00–19:15 · Miercuri 18:00–19:15">
+  <div class="acts"><button class="btn" data-act="saveGrp" data-id="${esc(gid||'')}">Salvează</button>${gid?`<button class="btn sec" data-act="delGrp" data-id="${esc(gid)}" style="color:var(--red)">Șterge grupa</button>`:''}</div>`},
+ ask(o){return `<div class="ph"><h2>${esc(o.title)}</h2>${close}</div><p>${esc(o.text)}</p><div class="acts"><button class="btn" data-act="askOk">${esc(o.ok)}</button><button class="btn sec" data-act="close">Renunță</button></div>`}
+};
+function ask(title,text,ok,fn){st.askFn=fn;openSheet('ask',{title,text,ok})}
+
+/* ---------- ACTIONS ---------- */
+function sess(){const sid=st.date+'_'+st.grp;const s=clone(one('sessions',sid)||{date:st.date,g:st.grp,att:{}});s.att=s.att||{};return [sid,s]}
+function athUpd(id,fn){const a=clone(one('athletes',id));if(!a)return;fn(a);save('athletes',id,a)}
+const A={
+ tab:(id)=>{st.tab=id;ls.set('tab',id);closeSheet();scrollTo(0,0);render()},
+ grp:id=>{st.grp=id;ls.set('grp',id);render()},
+ day:(id,el)=>{st.date=addDays(st.date,+el.dataset.n);render()},
+ tog:id=>{const[sid,s]=sess();if(s.att[id])delete s.att[id];else s.att[id]={r:0,n:''};Object.keys(s.att).length?save('sessions',sid,s,700):del('sessions',sid)},
+ rate:(id,el)=>{const[sid,s]=sess();const k=+el.dataset.k;s.att[id].r=s.att[id].r===k?0:k;save('sessions',sid,s,700)},
+ note:id=>openSheet('note',id),
+ saveNote:id=>{const[sid,s]=sess();if(s.att[id]){s.att[id].n=$('#nTx').value.trim().slice(0,300);save('sessions',sid,s,0)}closeSheet()},
+ ag:id=>{st.ag=id;render()},
+ new:()=>openSheet('edit',''),
+ prof:id=>id?openSheet('prof',id):closeSheet(),
+ edit:id=>openSheet('edit',id),
+ close:()=>closeSheet(),
+ rmPhoto:()=>{st.photo='';$('#phPrev').innerHTML=av({name:$('#eN').value})},
+ pm:(id,el)=>{st.pm=addM(st.pm,+el.dataset.n);render()},
+ pg:id=>{st.pg=id;render()},
+ pf:id=>{st.pf=id;render()},
+ paysheet:id=>openSheet('paysheet',id),
+ savePay:id=>{const a=+$('#pA').value;if(!(a>0))return toast('Scrie suma');const d=clone(one('payments',st.pm)||{p:{}});d.p=d.p||{};d.p[id]={a,d:$('#pD').value||today()};save('payments',st.pm,d,0);closeSheet();toast('Plată salvată')},
+ undoPay:id=>{const d=clone(one('payments',st.pm)||{p:{}});delete (d.p||{})[id];save('payments',st.pm,d,0);closeSheet()},
+ copyUnpaid:()=>{const P=(one('payments',st.pm)||{}).p||{};const L=athList().filter(a=>a.active!==false&&(!st.pg||(a.groups||[]).includes(st.pg))&&!P[a.id]);copy(`Neachitat ${fmtM(st.pm)}${st.pg?' – '+gName(st.pg):''}:\n`+L.map((a,i)=>`${i+1}. ${a.name}${a.phone?' – '+a.phone:''}`).join('\n'))},
+ postMsg:()=>{const t=$('#mTx').value.trim();if(!t)return toast('Scrie mesajul');save('messages','m'+Date.now(),{d:today(),t:Date.now(),text:t.slice(0,2000),to:$('#mTo').value},0);toast('Anunț publicat')},
+ copyMsg:id=>copy((all('messages')[id]||{}).text||''),
+ delMsg:id=>ask('Ștergi anunțul?','Dispare și din fișele sportivilor.','Șterge',()=>del('messages',id)),
+ saveFee:()=>{const v=+$('#feeIn').value;save('settings','club',{...settings(),fee:v>0?v:0},0);toast('Taxă salvată')},
+ grpEdit:id=>openSheet('grpEdit',id),
+ saveGrp:id=>{const n=$('#gN').value.trim();if(!n)return toast('Scrie numele grupei');const gid=id||'g'+Date.now().toString(36);const g=clone(one('groups',gid)||{order:groupsList().length+1});Object.assign(g,{name:n,place:$('#gP').value.trim(),schedule:$('#gS').value.trim()});save('groups',gid,g,0);closeSheet()},
+ delGrp:id=>ask('Ștergi grupa?','Sportivii rămân în aplicație, doar nu mai apar în această grupă.','Șterge grupa',()=>{athList().filter(a=>(a.groups||[]).includes(id)).forEach(a=>athUpd(a.id,x=>x.groups=x.groups.filter(g=>g!==id)));del('groups',id)}),
+ exam:id=>openSheet('exam',id),
+ saveExam:id=>{const g=$('#xG').value.trim(),d=$('#xD').value;if(!g||!d)return toast('Completează data și gradul');athUpd(id,a=>{a.exams=[...(a.exams||[]),{d,g}];const last=[...a.exams].sort((x,y)=>y.d.localeCompare(x.d))[0];a.grade=last.g});openSheet('prof',id);toast('Examen salvat')},
+ delExam:(id,el)=>ask('Ștergi examenul?','Gradul curent rămâne cum e acum. Îl poți schimba din Editează.','Șterge',()=>{athUpd(id,a=>{const i=(a.exams||[]).findIndex(e=>e.d+'|'+e.g===el.dataset.k);if(i>-1)a.exams.splice(i,1)});openSheet('prof',id)}),
+ amsg:id=>openSheet('amsg',id),
+ cf:id=>{st.cf=id;render()},
+ cseg:id=>{st.cseg=id;render()},
+ ev:id=>openSheet('ev',id),
+ evEdit:id=>openSheet('evEdit',id),
+ saveEv:id=>{const n=$('#vN').value.trim();if(!n)return toast('Scrie numele evenimentului');const eid=id||'v'+Date.now().toString(36);const v=clone(one('events',eid)||{parts:{}});Object.assign(v,{type:$('#vT').value,name:n,from:$('#vF').value,to:$('#vTo').value,place:$('#vP').value.trim(),cost:$('#vC').value===''?'':+$('#vC').value,trCost:$('#vR').value===''?'':+$('#vR').value,notes:$('#vO').value.trim()});save('events',eid,v,0);openSheet('ev',eid)},
+ delEv:id=>ask('Ștergi evenimentul?','Se șterge cu toți participanții și plățile lui.','Șterge',()=>del('events',id)),
+ evOut:(id,el)=>ask('Scoți sportivul?','Se șterg și plata și transportul lui de la acest eveniment.','Scoate',()=>{const v=clone(one('events',id));delete (v.parts||{})[el.dataset.k];save('events',id,v,0);setTimeout(()=>openSheet('ev',id),30)}),
+ copyEv:id=>{const v=one('events',id)||{},AT=all('athletes'),f=evSum(v);copy(`${v.type}: ${v.name} – ${evDates(v)}${v.place?' – '+v.place:''}\n`+Object.keys(v.parts||{}).sort((a,b)=>byName(AT[a]||{},AT[b]||{})).map((aid,i)=>{const a=AT[aid]||{},p=v.parts[aid];return `${i+1}. ${a.name||''}${a.phone?' – '+a.phone:''} – ${evDue(v,aid)} lei${+v.trCost>0?(p.tr?' (cu transport)':' (fără transport)'):''} – ${p.paid?'achitat':'neachitat'}`}).join('\n')+`\nTotal ${f.due} lei, încasat ${f.paid} lei, rest ${f.rest} lei`)},
+ comp:id=>openSheet('comp',id),
+ compEdit:id=>openSheet('compEdit',id),
+ saveComp:id=>{const n=$('#kN').value.trim();if(!n)return toast('Scrie numele competiției');const cid=id||'c'+Date.now().toString(36);const c=clone(one('competitions',cid)||{entries:[]});Object.assign(c,{fed:$('#kF').value,name:n,date:$('#kD').value,place:$('#kP').value.trim(),notes:$('#kO').value.trim()});const pr={};document.querySelectorAll('[data-pf]').forEach(x=>{if(x.value!=='')pr[x.dataset.pf]=+x.value});const nv=x=>$(x).value===''?'':+$(x).value;c.travel={tr:nv('#kTt'),caz:nv('#kTc'),alt:nv('#kTa')};c.fees={entry:$('#kFe').value===''?'':+$('#kFe').value,perProbe:$('#kFp').value===''?'':+$('#kFp').value,probes:pr};save('competitions',cid,c,0);openSheet('comp',cid)},
+ delComp:id=>ask('Ștergi competiția?','Se șterg și înscrierile și rezultatele de la ea.','Șterge',()=>del('competitions',id)),
+ enroll:id=>{st.enT='competitions';openSheet('enroll',id);enListRender(id)},
+ enrollEv:id=>{st.enT='events';openSheet('enroll',id);enListRender(id)},
+ enG:id=>{st.enG=id;enListRender(st.sheet.arg)},
+ enTog:id=>{st.enSel.has(id)?st.enSel.delete(id):st.enSel.add(id);enListRender(st.sheet.arg)},
+ enrollOk:cid=>{if(!st.enSel.size)return toast('Alege cel puțin un sportiv');if(st.enT==='events'){const v=clone(one('events',cid));v.parts=v.parts||{};st.enSel.forEach(aid=>v.parts[aid]={tr:+v.trCost>0,paid:false,amount:''});save('events',cid,v,0);toast(st.enSel.size===1?'1 sportiv adăugat':`${st.enSel.size} sportivi adăugați`);return openSheet('ev',cid)}const c=clone(one('competitions',cid));c.entries=c.entries||[];let i=0;st.enSel.forEach(aid=>c.entries.push({id:'e'+Date.now().toString(36)+(i++),aid,probe:'',cat:'',place:''}));c.entries.sort((x,y)=>byName(all('athletes')[x.aid]||{},all('athletes')[y.aid]||{}));save('competitions',cid,c,0);toast(st.enSel.size===1?'1 sportiv înscris':`${st.enSel.size} sportivi înscriși`);openSheet('comp',cid)},
+ entDel:(cid,el)=>{const c=clone(one('competitions',cid));c.entries=(c.entries||[]).filter(e=>e.id!==el.dataset.k);save('competitions',cid,c,0)},
+ athOut:(cid,el)=>ask('Scoți sportivul din competiție?','Se șterg toate probele și rezultatele lui de la această competiție.','Scoate',()=>{const c=clone(one('competitions',cid));c.entries=(c.entries||[]).filter(e=>e.aid!==el.dataset.k);save('competitions',cid,c,0);setTimeout(()=>openSheet('comp',cid),30)}),
+ entDup:(cid,el)=>{const c=clone(one('competitions',cid));const i=c.entries.findIndex(e=>e.id===el.dataset.k);if(i<0)return;c.entries.splice(i+1,0,{id:'e'+Date.now().toString(36),aid:c.entries[i].aid,probe:'',cat:'',place:''});save('competitions',cid,c,0)},
+ copyEnt:cid=>{const c=one('competitions',cid)||{},AT=all('athletes');copy(`${c.name} – ${fmtDY(c.date)}\n`+(c.entries||[]).map((e,i)=>{const a=AT[e.aid]||{};return `${i+1}. ${a.name||''} – ${a.birth?fmtDY(a.birth):'fără dată naștere'} – ${a.grade||'fără grad'} – ${a.weight?a.weight+' kg':'greutate necunoscută'} – ${e.probe||'probă?'} – ${e.cat||'categorie?'}${e.tatami?' – tatami '+e.tatami:''}${e.ora?' – ora '+e.ora:''}${e.place?' – '+e.place:''}`}).join('\n')+(()=>{const tp=trPer(c);if(!tp)return '';const ids=[...new Set((c.entries||[]).map(e=>e.aid))].filter(a=>depOn(c,a));return `\n\nDeplasare (${tp} lei/sportiv):\n`+ids.map((a,i)=>`${i+1}. ${(AT[a]||{}).name||''} – ${((c.dep||{})[a]||{}).paid?'achitat':'neachitat'}`).join('\n')})()+(()=>{const f=feeSum(c);return f.due?`\nTotal: ${f.due} lei, încasat ${f.paid} lei, rest ${f.rest} lei`:''})())},
+ docTog:(id,el)=>{athUpd(id,a=>{a.docs=a.docs||{};const d=a.docs[el.dataset.k]||{};d.ok=!d.ok;a.docs[el.dataset.k]=d});setTimeout(()=>openSheet('prof',id),30)},
+ miss:id=>{st.miss=st.miss===id?'':id;render()},
+ saveAmsg:id=>{const t=$('#amTx').value.trim();if(!t)return toast('Scrie mesajul');save('messages','m'+Date.now(),{d:today(),t:Date.now(),text:t.slice(0,2000),to:'a:'+id},0);openSheet('prof',id);toast('Mesaj publicat')},
+ accNew:id=>openSheet('accNew',id),
+ accCreate:id=>createAccount(id),
+ revoke:id=>ask('Oprești contul?','Sportivul nu mai poate intra în aplicație cu acest utilizator.','Oprește contul',()=>{const a=one('athletes',id)||{},u=a.portalUid,l=a.login;athUpd(id,x=>{delete x.portalUid;delete x.login});if(u){delete lastP[u];db.doc('portal/'+u).delete().catch(()=>{})}if(l)db.doc('logins/'+l).delete().catch(()=>{});openSheet('prof',id)}),
+ logout:()=>ask('Ieși din cont?','Vei putea intra din nou cu emailul și parola ta.','Ieși',()=>signOut(auth).then(()=>location.reload())),
+ exportData:()=>exportData(),
+ delAth:id=>ask('Ștergi sportivul?',`${(one('athletes',id)||{}).name} dispare din aplicație, împreună cu examenele și rezultatele lui. Dacă doar nu mai vine, poți să-l marchezi inactiv din Editează.`,'Șterge definitiv',()=>{const u=(one('athletes',id)||{}).portalUid;if(u)db.doc('portal/'+u).delete().catch(()=>{});del('athletes',id);toast('Sportiv șters')}),
+ askOk:()=>{const f=st.askFn;st.askFn=null;closeSheet();f&&f()},
+};
+function copy(t){try{navigator.clipboard.writeText(t).then(()=>toast('Copiat'),()=>toast('Nu s-a putut copia'))}catch(e){toast('Nu s-a putut copia')}}
+document.addEventListener('click',e=>{
+  if(e.target.id==='sheet'){closeSheet();return}
+  const b=e.target.closest('[data-act]');if(!b||!isCoach)return;
+  const f=A[b.dataset.act];if(f){e.preventDefault();f(b.dataset.id,b)}
+});
+document.addEventListener('input',e=>{if(e.target.id==='q'){st.q=e.target.value;render()}if(e.target.id==='enQ'){st.enQ=e.target.value;enListRender(st.sheet.arg)}});
+document.addEventListener('change',e=>{
+  if(e.target.id==='dIn'&&e.target.value){st.date=e.target.value;render()}
+  if(e.target.id==='phIn'&&e.target.files[0])readPhoto(e.target.files[0]);
+  if(e.target.dataset.qphoto&&e.target.files[0]){const id=e.target.dataset.qphoto;readPhoto(e.target.files[0],ph=>{athUpd(id,a=>a.photo=ph);toast('Poză salvată');setTimeout(()=>openSheet('prof',id),30)})}
+  if(e.target.dataset.eid){const t=e.target,c=clone(one('competitions',t.dataset.cid));const en=(c.entries||[]).find(x=>x.id===t.dataset.eid);if(en){en[t.dataset.f]=t.type==='checkbox'?t.checked:(t.dataset.f==='fee'&&t.value!==''?+t.value:t.value.trim());save('competitions',t.dataset.cid,c,0)}}
+  if(e.target.dataset.ev){const t=e.target,v=clone(one('events',t.dataset.ev));const p=(v.parts||{})[t.dataset.aid];if(p){p[t.dataset.f]=t.type==='checkbox'?t.checked:(t.value===''?'':+t.value);save('events',t.dataset.ev,v,0)}}
+  if(e.target.dataset.dep){const t=e.target,c=clone(one('competitions',t.dataset.cid));c.dep=c.dep||{};const d=c.dep[t.dataset.dep]||{on:depOn(c,t.dataset.dep)};d[t.dataset.k]=t.checked;c.dep[t.dataset.dep]=d;save('competitions',t.dataset.cid,c,0)}
+  if(e.target.dataset.part){const t=e.target,c=clone(one('competitions',t.dataset.cid));c.part=c.part||{};if(t.checked)c.part[t.dataset.part]=true;else delete c.part[t.dataset.part];save('competitions',t.dataset.cid,c,0)}
+});
+document.addEventListener('submit',e=>{
+  if(e.target.id!=='fAth')return;e.preventDefault();
+  const id=e.target.dataset.id||'a'+Date.now().toString(36);
+  const a=clone(one('athletes',id)||{exams:[],results:[]});
+  Object.assign(a,{name:$('#eN').value.trim(),grade:$('#eG').value.trim(),birth:$('#eB').value,weight:$('#eW').value,height:$('#eH').value,phone:$('#eP').value.trim(),fee:$('#eF').value?+$('#eF').value:'',notes:$('#eO').value.trim(),active:$('#eA').checked,photo:st.photo||'',groups:[...document.querySelectorAll('input[name=eGr]:checked')].map(x=>x.value)});
+  a.docs={};DOCS.forEach(([k])=>{a.docs[k]={ok:$('#dk_'+k).checked,until:$('#du_'+k).value}});
+  if(!a.name)return toast('Scrie numele');
+  save('athletes',id,a,0);toast('Salvat');openSheet('prof',id);
+});
+function readPhoto(file,cb){
+  const img=new Image(),url=URL.createObjectURL(file);
+  img.onload=()=>{const s=260,c=document.createElement('canvas');const r=Math.min(1,s/Math.max(img.width,img.height));c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);c.getContext('2d').drawImage(img,0,0,c.width,c.height);const ph=c.toDataURL('image/jpeg',.75);URL.revokeObjectURL(url);if(cb)return cb(ph);st.photo=ph;$('#phPrev').innerHTML=av({name:'x',photo:ph})};
+  img.onerror=()=>toast('Poza nu a putut fi citită');img.src=url;
+}
+
+/* ---------- PORTAL SYNC (coach side) ---------- */
+const lastP={};let pT=0;
+function syncPortals(){if(!isCoach||!allLoaded)return;clearTimeout(pT);pT=setTimeout(doSync,1500)}
+function portalView(id,a){
+  const ix=(attIndex()[id]||[]).filter(x=>x.d>=addDays(today(),-366)).map(x=>({d:x.d,g:gName(x.g),r:x.r,n:x.n}));
+  const m=today().slice(0,7),pay=[];for(let i=0;i<12;i++){const mm=addM(m,-i);const p=paidOf(mm,id);pay.push({m:mm,a:p?p.a:0,d:p?p.d:''})}
+  const G=(a.groups||[]).map(g=>({n:gName(g),s:(all('groups')[g]||{}).schedule||''})).filter(g=>g.n);
+  const msgs=Object.values(all('messages')).filter(x=>x.to==='all'||(x.to||'').startsWith('g:')&&(a.groups||[]).includes(x.to.slice(2))||x.to==='a:'+id).sort((x,y)=>(y.t||0)-(x.t||0)).slice(0,20).map(x=>({d:x.d,text:x.text,p:x.to.startsWith('a:')}));
+  return {name:a.name||'',grade:a.grade||'',birth:a.birth||'',weight:a.weight||'',height:a.height||'',photo:a.photo||'',groups:G,fee:feeOf(a),exams:a.exams||[],results:resultsOf(id).map(r=>({d:r.d,comp:r.comp+(r.fed?' ('+r.fed+')':''),place:r.place||'Înscris',cat:[r.probe,r.cat].filter(Boolean).join(' · '),when:tTxt(r),obs:r.obs,fee:r.fee?`Taxă ${r.fee} lei · ${r.paid?'achitată':'neachitată'}`:''})),trips:compList().filter(c=>(c.entries||[]).some(e=>e.aid===id)&&trPer(c)&&depOn(c,id)&&(c.date||'')>=addDays(today(),-366)).map(c=>({comp:c.name,d:c.date,cost:trPer(c),paid:!!((c.dep||{})[id]||{}).paid})),docs:docTxt(a),events:eventsOf(id).filter(v=>(v.from||'')>=addDays(today(),-366)).map(v=>({type:v.type,name:v.name,dates:v.dates,place:v.place,due:v.due,paid:v.paid,tr:v.trOn?(v.tr?'cu transport':'fără transport'):'',notes:v.notes})),att:ix,pay,msgs};
+}
+function doSync(){
+  for(const [id,a] of Object.entries(all('athletes'))){
+    if(!a.portalUid)continue;const v=portalView(id,a),j=JSON.stringify(v);
+    if(lastP[a.portalUid]!==j){const u=a.portalUid;lastP[u]=j;db.doc('portal/'+u).set(v).catch(()=>{delete lastP[u]})}
+  }
+}
+
+/* ---------- ATHLETE (read-only) MODE ---------- */
+function portalHTML(v){
+  const m=today().slice(0,7),nm=v.att.filter(x=>x.d.startsWith(m)).length,pNow=v.pay.find(p=>p.m===m);
+  return `${(v.docs||[]).length?`<div class="banner"><b>Acte de adus:</b><br>${v.docs.map(esc).join('<br>')}</div>`:''}${v.msgs.length?`<div class="card"><h3>Anunțuri</h3>${v.msgs.slice(0,6).map(x=>`<div class="msg"><small>${esc(fmtDY(x.d))}${x.p?' · doar pentru tine':''}</small><p>${esc(x.text)}</p></div>`).join('')}</div>`:''}
+  <div class="big">${av(v)}<div><h2>${esc(v.name)}</h2><div class="muted">${esc(v.grade||'fără grad')}${v.birth?` · ${age(v.birth)} ani`:''}</div></div></div>
+  <div class="kv"><div><small>Antrenamente luna aceasta</small><b>${nm}</b></div><div><small>Abonament ${esc(fmtMs(m))}</small><b style="color:${pNow&&pNow.a?'var(--ok)':'var(--red)'}">${pNow&&pNow.a?'Achitat':'Neachitat'}</b></div><div><small>Greutate / înălțime</small><b>${esc(v.weight||'–')} kg · ${esc(v.height||'–')} cm</b></div></div>
+  ${v.groups.length?`<div class="card" style="margin-top:12px"><h3>Grupa și programul</h3>${v.groups.map(g=>`<p style="margin:4px 0"><b>${esc(g.n)}</b><br><span class="muted">${esc(g.s)}</span></p>`).join('')}</div>`:''}
+  <div class="card"><h3>Cum am lucrat</h3><div class="legend">${[1,2,3,4].map(k=>`<span class="bg${k}">${RT[k].t}</span>`).join('')}</div>${v.att.length?`<ul class="hist">${v.att.slice(0,30).map(x=>`<li><span class="d">${esc(fmtD(x.d))}</span><span style="flex:1">${esc(x.g)}${x.n?`<br><small class="muted">${esc(x.n)}</small>`:''}</span>${x.r>=1&&x.r<=4?`<span class="pill bg${x.r}" style="color:#fff">${RT[x.r].s}</span>`:'<span class="pill g">prezent</span>'}</li>`).join('')}</ul>`:'<p class="muted">Nicio prezență încă.</p>'}</div>
+  <div class="card"><h3>Abonament</h3><div class="months">${v.pay.slice(0,6).reverse().map(p=>`<span class="pill ${p.a?'ok':'no'}">${esc(fmtMs(p.m))} ${p.a?esc(p.a)+' lei':'–'}</span>`).join('')}</div>${v.fee?`<p class="muted" style="font-size:14px;margin:8px 0 0">Taxa lunară: ${esc(v.fee)} lei</p>`:''}</div>
+  ${(v.events||[]).length?`<div class="card"><h3>Cantonamente și evenimente</h3>${v.events.map(x=>`<div class="msg"><small>${esc(x.type)} · ${esc(x.dates)}${x.place?' · '+esc(x.place):''}</small><p><b>${esc(x.name)}</b></p><small>${esc(x.due)} lei${x.tr?' · '+esc(x.tr):''} · <span style="color:${x.paid?'var(--ok)':'#ff6b6e'}">${x.paid?'achitat':'neachitat'}</span></small>${x.notes?`<p class="muted" style="font-size:14px">${esc(x.notes)}</p>`:''}</div>`).join('')}</div>`:''}
+  <div class="card"><h3>Examene de grad</h3>${v.exams.length?`<ul class="hist">${[...v.exams].sort((x,y)=>y.d.localeCompare(x.d)).map(e=>`<li><span class="d">${esc(fmtDY(e.d))}</span><b>${esc(e.g)}</b></li>`).join('')}</ul>`:'<p class="muted">Niciun examen înregistrat încă.</p>'}</div>
+  <div class="card"><h3>Competiții</h3>${(v.trips||[]).map(t=>`<p style="margin:0 0 8px;font-size:15px">Deplasare <b>${esc(t.comp)}</b> (${esc(fmtD(t.d))}): ${esc(t.cost)} lei · <span style="color:${t.paid?'var(--ok)':'#ff6b6e'}">${t.paid?'achitată':'neachitată'}</span></p>`).join('')}${v.results.length?`<ul class="hist">${[...v.results].sort((x,y)=>(y.d||'').localeCompare(x.d||'')).map(r=>`<li><span class="d">${esc(fmtDY(r.d))}</span><span><b>${esc(r.place)}</b> · ${esc(r.comp)}${r.cat?`<br><small class="muted">${esc(r.cat)}</small>`:''}${r.when?`<br><small style="color:#fff;font-weight:600">${esc(r.when)}</small>`:''}${r.fee?`<br><small class="muted">${esc(r.fee)}</small>`:''}${r.obs?`<br><small class="muted" style="font-style:italic;white-space:pre-wrap">Antrenor: ${esc(r.obs)}</small>`:''}</span></li>`).join('')}</ul>`:'<p class="muted">Niciun rezultat încă.</p>'}</div>`;
+}
+function athleteMode(u){
+  $('#sub').textContent='Fișa sportivului';
+  const tm=setTimeout(()=>{if(!$('#view').dataset.ok)$('#view').innerHTML='<p class="empty">Datele nu se pot încărca. Verifică internetul.</p>'},10000);
+  db.doc('portal/'+u).onSnapshot(s=>{clearTimeout(tm);$('#view').dataset.ok=1;
+    $('#view').innerHTML=s.exists?portalHTML(s.data())+accountBox():'<div class="card"><h3>Contul nu este activ</h3><p>Cere antrenorului să-ți activeze contul.</p></div>'+accountBox()},
+   ()=>{clearTimeout(tm);$('#view').innerHTML='<div class="card"><h3>Contul nu este activ</h3><p>Cere antrenorului să-ți activeze contul.</p></div>'+accountBox()});
+}
+function accountBox(){return `<div class="card"><h3>Contul meu</h3><label class="l" for="pwOld">Parola actuală</label><input class="f" id="pwOld" type="password" autocomplete="current-password"><label class="l" for="pwNew">Parola nouă (minim 6 caractere)</label><input class="f" id="pwNew" type="password" autocomplete="new-password"><div class="acts"><button class="btn sec" id="pwBtn">Schimbă parola</button><button class="btn sec" id="outBtn">Ieși din cont</button></div><p class="muted" id="pwMsg" style="font-size:14px"></p></div>`}
+document.addEventListener('click',e=>{
+  if(e.target.id==='outBtn')signOut(auth).then(()=>location.reload());
+  if(e.target.id==='pwBtn'){const o=$('#pwOld').value,n=$('#pwNew').value,m=$('#pwMsg');if(n.length<6){m.textContent='Parola nouă trebuie să aibă minim 6 caractere.';return}
+    reauthenticateWithCredential(auth.currentUser,EmailAuthProvider.credential(auth.currentUser.email,o)).then(()=>updatePassword(auth.currentUser,n)).then(()=>{m.textContent='Parola a fost schimbată.';$('#pwOld').value=$('#pwNew').value=''},()=>{m.textContent='Parola actuală nu e corectă.'})}
+});
+
+/* ---------- ACCOUNTS ---------- */
+const DOMAIN='sportivi.sonkeifree.app';
+function slug(n){return String(n||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'.').replace(/^\.|\.$/g,'').split('.').slice(0,2).join('.')}
+function pw8(){const c='abcdefghjkmnpqrstuvwxyz23456789';return Array.from({length:8},()=>c[Math.floor(Math.random()*c.length)]).join('')}
+let secAuth=null;
+async function createAccount(aid){
+  const u=slug($('#acU').value),p=$('#acP').value.trim(),out=$('#acOut'),btn=$('#acBtn');
+  if(!/^[a-z0-9.]{3,40}$/.test(u)){out.innerHTML='<p class="banner">Utilizatorul poate avea doar litere fără diacritice, cifre și punct (minim 3).</p>';return}
+  if(p.length<6){out.innerHTML='<p class="banner">Parola trebuie să aibă minim 6 caractere.</p>';return}
+  btn.disabled=true;btn.textContent='Se creează…';
+  try{
+    const ex=await db.doc('logins/'+u).get();if(ex.exists)throw {code:'taken'};
+    if(!secAuth)secAuth=getAuth(initializeApp(firebaseConfig,'creator'));
+    const email=u+'.'+Date.now().toString(36)+'@'+DOMAIN;
+    const cred=await createUserWithEmailAndPassword(secAuth,email,p);const uid=cred.user.uid;await signOut(secAuth);
+    await db.doc('logins/'+u).set({email,aid});
+    athUpd(aid,a=>{a.portalUid=uid;a.login=u});
+    const a=one('athletes',aid)||{},link=location.origin+location.pathname;
+    const msg=`Bună ziua! Fișa lui ${a.name} la CS Sonkeifree: ${link}\nUtilizator: ${u}\nParolă: ${p}\nParola se poate schimba din aplicație.`;
+    out.innerHTML=`<div class="card" style="margin-top:12px"><h3>Cont creat</h3><p>Utilizator: <b>${esc(u)}</b><br>Parolă: <b>${esc(p)}</b></p><div class="acts">${waNum(a.phone)?`<a class="btn" href="${esc(waLink(a.phone,msg))}" target="_blank" rel="noopener">Trimite pe WhatsApp</a>`:''}<button class="btn sec" id="acCopy">Copiază</button></div></div>`;
+    $('#acCopy').onclick=()=>copy(msg);btn.remove();syncPortals();
+  }catch(e){btn.disabled=false;btn.textContent='Creează contul';out.innerHTML=`<p class="banner">${e.code==='taken'?'Utilizatorul există deja. Alege altul (ex. adaugă o cifră).':e.code==='auth/weak-password'?'Parola e prea slabă.':'Contul nu s-a putut crea. Verifică internetul și încearcă din nou.'}</p>`}
+}
+
+/* ---------- BACKUP ---------- */
+const DATA_COLS=['athletes','groups','sessions','payments','messages','settings','competitions','events'];
+function exportData(){
+  const out={exported:new Date().toISOString()};DATA_COLS.forEach(c=>out[c]=all(c));
+  const b=new Blob([JSON.stringify(out)],{type:'application/json'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download='sonkeifree-copie-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();toast('Copie descărcată');
+}
+async function importData(file){
+  let d;try{d=JSON.parse(await file.text())}catch(e){return toast('Fișierul nu e valid')}
+  const ops=[];DATA_COLS.forEach(c=>Object.entries(d[c]||{}).forEach(([id,v])=>{if(v&&typeof v==='object')ops.push([c,id,v])}));
+  if(!ops.length)return toast('Fișierul nu conține date');
+  ask('Importi datele?',`Se adaugă sau se înlocuiesc ${ops.length} înregistrări (sportivi, grupe, plăți etc.). Ce există deja cu același cod se suprascrie.`,'Importă',async()=>{
+    try{for(let i=0;i<ops.length;i+=400){const b=writeBatch(fdb);ops.slice(i,i+400).forEach(([c,id,v])=>{const x={...v};delete x.portalUid;delete x.login;delete x.code;b.set(doc(fdb,c,id),x)});await b.commit()}toast('Date importate: '+ops.length)}catch(e){toast('Importul a eșuat. Încearcă din nou.')}
+  });
+}
+document.addEventListener('change',e=>{if(e.target.id==='impIn'&&e.target.files[0])importData(e.target.files[0])});
+
+/* ---------- FIREBASE ADAPTER ---------- */
+const fapp=initializeApp(firebaseConfig);
+const auth=getAuth(fapp);
+let fdb;
+try{fdb=initializeFirestore(fapp,{ignoreUndefinedProperties:true,localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){fdb=initializeFirestore(fapp,{ignoreUndefinedProperties:true})}
+const mapErr=x=>{const c=x&&x.code||'';return c==='permission-denied'?'invalid_argument':c==='resource-exhausted'?'quota_exceeded':c==='unavailable'?'unavailable':'unavailable'};
+const wrapD=s=>({id:s.id,exists:s.exists(),data:()=>s.data(),metadata:s.metadata});
+function colRef(path,filters=[]){const q=()=>filters.length?query(collection(fdb,path),...filters):collection(fdb,path);
+  return {where:(f,op,v)=>colRef(path,[...filters,where(f,op,v)]),doc:id=>docRef(path+'/'+id),
+    onSnapshot:(n,e)=>onSnapshot(q(),{includeMetadataChanges:true},s=>n({docs:s.docs.map(wrapD),metadata:s.metadata}),x=>e&&e({code:mapErr(x)}))}}
+function docRef(p){const r=doc(fdb,p);return {
+  set:d=>setDoc(r,d).catch(x=>{throw {code:mapErr(x)}}),
+  delete:()=>deleteDoc(r).catch(x=>{throw {code:mapErr(x)}}),
+  get:()=>getDoc(r).then(wrapD,x=>{throw {code:mapErr(x)}}),
+  onSnapshot:(n,e)=>onSnapshot(r,s=>n(wrapD(s)),x=>e&&e({code:mapErr(x)}))}}
+db={collection:colRef,doc:docRef};
+let me={};
+
+/* ---------- LOGIN + START ---------- */
+let slowShown=false;
+function loginView(err){
+  $('#tabs').hidden=true;$('#sub').textContent='Clubul Sportiv · Karate Brănești';
+  $('#view').innerHTML=`<div style="text-align:center;margin:24px 0 18px"><img src="${LOGO}" alt="" style="width:140px;height:140px;border-radius:50%;box-shadow:0 0 0 3px #fff,0 0 40px 6px var(--glow)"></div>
+  <form class="card" id="loginF" style="max-width:420px;margin:0 auto"><h3>Intră în cont</h3>
+  <label class="l" for="lU">Utilizator sau email</label><input class="f" id="lU" autocapitalize="none" autocomplete="username" required>
+  <label class="l" for="lP">Parolă</label><input class="f" id="lP" type="password" autocomplete="current-password" required>
+  <div class="acts"><button class="btn" type="submit" style="width:100%">Intră</button></div><p id="lErr" style="color:#ff8a8c;font-size:14px;min-height:20px">${esc(err||'')}</p>
+  <p class="muted" style="font-size:13.5px;margin:0">Sportivii primesc utilizatorul și parola de la antrenor.</p></form>`;
+}
+document.addEventListener('submit',async e=>{
+  if(e.target.id!=='loginF')return;e.preventDefault();
+  const u=$('#lU').value.trim(),p=$('#lP').value,er=$('#lErr');er.textContent='Se verifică…';
+  try{let email=u;if(!u.includes('@')){const l=await db.doc('logins/'+slug(u)).get();if(!l.exists)throw 0;email=l.data().email}
+    await signInWithEmailAndPassword(auth,email,p)}catch(x){er.textContent='Utilizator sau parolă greșite.'}
+});
+let started=false;
+onAuthStateChanged(auth,async u=>{
+  if(!u){started=false;return loginView()}
+  if(started)return;started=true;me={email:u.email,uid:u.uid};
+  $('#view').innerHTML='<p class="empty">Se încarcă…</p>';
+  try{await getDoc(doc(fdb,'settings','club'));isCoach=true}catch(x){isCoach=false}
+  if(!isCoach)return athleteMode(u.uid);
+  const cols=['athletes','groups','sessions','payments','messages','settings','competitions','events'];
+  const slow=setTimeout(()=>{slowShown=true;render()},10000);
+  const done=()=>{if(!allLoaded&&cols.every(c=>loaded[c])){allLoaded=true;clearTimeout(slow);schedule()}};
+  for(const c of cols){
+    let ref=db.collection(c);if(c==='sessions')ref=ref.where('date','>=',addDays(today(),-400));
+    ref.onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());S[c]=o;if(!s.metadata.fromCache)loaded[c]=true;done();schedule()},e=>{loaded[c]=true;done();toast('Eroare la încărcare ('+c+')')});
+  }
+  render();
+});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
