@@ -109,7 +109,7 @@ label.l{display:block;font-size:14px;font-weight:600;margin:12px 0 5px;color:#dd
 .hist{list-style:none;padding:0;margin:0}
 .hist li{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
 .hist li:first-child{border-top:0}
-.hist .d{min-width:62px;flex:none;color:var(--mut);font-size:14px;white-space:nowrap}
+.hist .d{min-width:86px;flex:none;color:var(--mut);font-size:14px;white-space:nowrap}
 .months{display:flex;flex-wrap:wrap;gap:6px}
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.66);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:20;display:flex;align-items:flex-end;justify-content:center}
 .sheet[hidden]{display:none}
@@ -170,9 +170,10 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>new Date().toLocaleDateString('sv-SE');
 const pd=d=>{const[y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd||1)};
-const fmtD=d=>d?pd(d).toLocaleDateString('ro-RO',{day:'numeric',month:'short'}):'';
-const fmtDY=d=>d?pd(d).toLocaleDateString('ro-RO',{day:'numeric',month:'short',year:'numeric'}):'';
-const fmtDay=d=>{const s=pd(d).toLocaleDateString('ro-RO',{weekday:'long',day:'numeric',month:'long'});return s[0].toUpperCase()+s.slice(1)};
+const p2=n=>String(n).padStart(2,'0');
+const fmtD=d=>{if(!d)return '';const x=pd(d);return `${p2(x.getDate())}/${p2(x.getMonth()+1)}/${x.getFullYear()}`};
+const fmtDY=d=>{if(!d)return '';const x=pd(d);return `${p2(x.getDate())}/${p2(x.getMonth()+1)}/${x.getFullYear()}`};
+const fmtDay=d=>{const w=pd(d).toLocaleDateString('ro-RO',{weekday:'long'});return w[0].toUpperCase()+w.slice(1)+', '+fmtDY(d)};
 const fmtM=m=>{const s=pd(m+'-01').toLocaleDateString('ro-RO',{month:'long',year:'numeric'});return s[0].toUpperCase()+s.slice(1)};
 const fmtMs=m=>pd(m+'-01').toLocaleDateString('ro-RO',{month:'short'});
 const addDays=(d,n)=>{const x=pd(d);x.setDate(x.getDate()+n);return x.toLocaleDateString('sv-SE')};
@@ -212,7 +213,7 @@ function attIndex(){const ix={};for(const [sid,s] of Object.entries(all('session
 const FEDS=['SKDUN','WUKF'];
 const PROBES=['Kata','Sanbon Kumite','Ippon Kumite','Kihon','Kumite Shobu Ippon','Kumite Shobu Nihon','Kumite Shobu Sanbon','Kata duo','Kata echipe','Kumite echipe'];
 const PLACES=['Locul 1','Locul 2','Locul 3','Locul 4','Locul 5','Participare'];
-const compDates=c=>c.dateTo&&c.dateTo!==c.date?`${fmtD(c.date)} – ${fmtDY(c.dateTo)}`:fmtDY(c.date);
+const compDates=c=>c.dateTo&&c.dateTo!==c.date?`${fmtDY(c.date)} – ${fmtDY(c.dateTo)}`:fmtDY(c.date);
 const compList=()=>Object.entries(all('competitions')).map(([id,c])=>({id,...c})).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
 const placeN=p=>{const m=/^Locul (\d)/.exec(p||'');return m?+m[1]:0};
 function resultsOf(aid){const r=[];compList().forEach(c=>(c.entries||[]).filter(e=>e.aid===aid).forEach(e=>r.push({cid:c.id,fee:pFee(c,e),paid:!!e.paid,d:c.date||'',comp:c.name||'',fed:c.fed||'',probe:e.probe||'',cat:e.cat||'',place:e.place||'',tatami:e.tatami||'',ora:e.ora||'',obs:e.obs||''})));return r}
@@ -226,7 +227,7 @@ const medalTxt=m=>m.some(Boolean)?[`${m[0]}× locul 1`,`${m[1]}× locul 2`,`${m[
 
 const EVT=['Cantonament','Seminar','Examen de grad','Demonstrație','Altul'];
 const evList=()=>Object.entries(all('events')).map(([id,v])=>({id,...v})).sort((a,b)=>(b.from||'').localeCompare(a.from||''));
-const evDates=v=>v.to&&v.to!==v.from?`${fmtD(v.from)} – ${fmtDY(v.to)}`:fmtDY(v.from);
+const evDates=v=>v.to&&v.to!==v.from?`${fmtDY(v.from)} – ${fmtDY(v.to)}`:fmtDY(v.from);
 function evDue(v,aid){const p=(v.parts||{})[aid]||{};const base=p.amount!==''&&p.amount!=null&&!isNaN(+p.amount)?+p.amount:(+v.cost||0);return base+(p.tr?(+v.trCost||0):0)}
 function evPaid(v,aid){const p=(v.parts||{})[aid]||{};const s=(p.pays||[]).reduce((t,x)=>t+(+x.a||0),0);return p.paid&&!(p.pays||[]).length?evDue(v,aid):s}
 function evSum(v){let due=0,paid=0,tr=0;Object.entries(v.parts||{}).forEach(([aid,p])=>{const d=evDue(v,aid);due+=d;paid+=evPaid(v,aid);if(p.tr)tr++});return {due,paid,rest:due-paid,tr,n:Object.keys(v.parts||{}).length}}
@@ -275,7 +276,7 @@ function calHTML(coach){
   <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:12.5px;color:var(--mut);margin-bottom:4px">${MONTHS_SHORT.map(x=>`<span>${x}</span>`).join('')}</div>
   <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;font-size:14px">${cells}</div>
   <div class="legend" style="margin-top:10px"><span style="background:var(--red)">Competiție</span><span style="background:#b07d00">Cantonament / eveniment</span></div></div>
-  ${list.length?`<ul class="list">${list.map(it=>{const body=`<span style="flex:none;width:52px;text-align:center"><b style="display:block;font:700 22px/1 'Barlow Condensed',sans-serif">${pd(it.from).getDate()}</b><small class="muted">${esc(fmtMs(it.from.slice(0,7)))}</small></span><span class="nm"><div>${esc(it.name)}${it.mine?' <span class="pill ok" style="font-size:12px">înscris</span>':''}</div><small>${esc(it.type)}${coach?` · ${it.n} sportivi`:''}</small><small style="color:var(--ink)">Data: <b>${esc(it.to&&it.to!==it.from?fmtD(it.from)+' – '+fmtDY(it.to):fmtDY(it.from))}</b></small>${it.place?`<small style="color:var(--ink)">Loc: <b>${esc(it.place)}</b></small>`:''}${it.notes?`<small style="white-space:pre-wrap">${esc(it.notes)}</small>`:''}${!coach&&safeUrl(it.link)?`<small><a href="${esc(safeUrl(it.link))}" target="_blank" rel="noopener">Link (site / hartă)</a></small>`:''}${!coach?attList(it.att,false):''}${!coach&&it.from>=today()?respButtons(it):''}${coach&&(it.att||[]).length?`<small>${(it.att||[]).length} fișiere atașate</small>`:''}</span>`;return `<li class="row" style="border-left:3px solid ${it.kind==='comp'?'var(--red)':'#e0a100'}">${coach?`<button class="rm" data-act="${it.kind==='comp'?'comp':'ev'}" data-id="${esc(it.id)}">${body}</button>`:`<div class="rm" style="cursor:default">${body}</div>`}</li>`}).join('')}</ul>`:'<p class="empty">Nimic programat în această lună.</p>'}`;
+  ${list.length?`<ul class="list">${list.map(it=>{const body=`<span style="flex:none;width:52px;text-align:center"><b style="display:block;font:700 22px/1 'Barlow Condensed',sans-serif">${pd(it.from).getDate()}</b><small class="muted">${esc(fmtMs(it.from.slice(0,7)))}</small></span><span class="nm"><div>${esc(it.name)}${it.mine?' <span class="pill ok" style="font-size:12px">înscris</span>':''}</div><small>${esc(it.type)}${coach?` · ${it.n} sportivi`:''}</small><small style="color:var(--ink)">Data: <b>${esc(it.to&&it.to!==it.from?fmtDY(it.from)+' – '+fmtDY(it.to):fmtDY(it.from))}</b></small>${it.place?`<small style="color:var(--ink)">Loc: <b>${esc(it.place)}</b></small>`:''}${it.notes?`<small style="white-space:pre-wrap">${esc(it.notes)}</small>`:''}${!coach&&safeUrl(it.link)?`<small><a href="${esc(safeUrl(it.link))}" target="_blank" rel="noopener">Link (site / hartă)</a></small>`:''}${!coach?attList(it.att,false):''}${!coach&&it.from>=today()?respButtons(it):''}${coach&&(it.att||[]).length?`<small>${(it.att||[]).length} fișiere atașate</small>`:''}</span>`;return `<li class="row" style="border-left:3px solid ${it.kind==='comp'?'var(--red)':'#e0a100'}">${coach?`<button class="rm" data-act="${it.kind==='comp'?'comp':'ev'}" data-id="${esc(it.id)}">${body}</button>`:`<div class="rm" style="cursor:default">${body}</div>`}</li>`}).join('')}</ul>`:'<p class="empty">Nimic programat în această lună.</p>'}`;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-calm]');if(!b)return;st.calM=addM(st.calM||today().slice(0,7),+b.dataset.calm);const box=document.getElementById('calBox');if(box)box.innerHTML=calHTML(isCoach)});
 function vComp(){
@@ -350,7 +351,7 @@ function groupChips(cur,act,withAll,counts){const G=groupsList();return `<div cl
 function membersOf(gid){return athList().filter(a=>a.active!==false&&(a.groups||[]).includes(gid))}
 
 function respFor(kind,id){const AT=all('athletes'),byUid={};Object.entries(AT).forEach(([aid,a])=>{if(a.portalUid)byUid[a.portalUid]=aid});return Object.values(S.responses||{}).filter(r=>r.kind===kind&&r.id===id&&byUid[r.uid]).map(r=>({...r,aid:byUid[r.uid]})).sort((a,b)=>(b.t||0)-(a.t||0))}
-function respBlock(kind,id,enrolled){const R=respFor(kind,id);if(!R.length)return '';const AT=all('athletes'),yes=R.filter(r=>r.ans==='da'),no=R.filter(r=>r.ans==='nu');return `<div class="card" style="margin-top:12px"><h3>Răspunsuri sportivi</h3><p style="margin:0 0 6px"><span class="pill ok">${yes.length} particip</span> <span class="pill no">${no.length} nu particip</span></p>${R.map(r=>`<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)"><span style="flex:1"><b>${esc((AT[r.aid]||{}).name||'')}</b><br><small class="muted">${r.ans==='da'?'Participă':'Nu participă'} · ${esc(new Date(r.t||0).toLocaleDateString('ro-RO',{day:'numeric',month:'short'}))}</small></span>${r.ans==='da'&&!enrolled.has(r.aid)?`<button class="btn sm" data-act="respEnroll" data-id="${esc(id)}" data-k="${kind}" data-a="${esc(r.aid)}">Înscrie</button>`:r.ans==='da'?'<span class="pill ok">înscris</span>':''}</div>`).join('')}</div>`}
+function respBlock(kind,id,enrolled){const R=respFor(kind,id);if(!R.length)return '';const AT=all('athletes'),yes=R.filter(r=>r.ans==='da'),no=R.filter(r=>r.ans==='nu');return `<div class="card" style="margin-top:12px"><h3>Răspunsuri sportivi</h3><p style="margin:0 0 6px"><span class="pill ok">${yes.length} particip</span> <span class="pill no">${no.length} nu particip</span></p>${R.map(r=>`<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)"><span style="flex:1"><b>${esc((AT[r.aid]||{}).name||'')}</b><br><small class="muted">${r.ans==='da'?'Participă':'Nu participă'} · ${esc(fmtDY(new Date(r.t||0).toLocaleDateString('sv-SE')))}</small></span>${r.ans==='da'&&!enrolled.has(r.aid)?`<button class="btn sm" data-act="respEnroll" data-id="${esc(id)}" data-k="${kind}" data-a="${esc(r.aid)}">Înscrie</button>`:r.ans==='da'?'<span class="pill ok">înscris</span>':''}</div>`).join('')}</div>`}
 function coachAlerts(){
   const t=today(),out=[];
   athList().filter(a=>a.active!==false).forEach(a=>{
@@ -745,7 +746,7 @@ let myResp={},myUid=null;
 function respond(kind,id,ans){if(!myUid)return;db.doc(`responses/${kind}_${id}_${myUid}`).set({uid:myUid,kind,id,ans,t:Date.now()}).then(()=>{myResp[kind+'_'+id]=ans;toast(ans==='da'?'Ai anunțat că participi':'Ai anunțat că nu participi');rerenderPortal()},()=>toast('Nu s-a putut trimite răspunsul'))}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-resp]');if(b){e.preventDefault();respond(b.dataset.kind,b.dataset.id,b.dataset.resp)}});
 function respButtons(it){if(it.mine||!it.id)return '';const r=myResp[it.kind+'_'+it.id];return `<div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap">${r?`<span class="pill ${r==='da'?'ok':'no'}">${r==='da'?'Ai anunțat: particip':'Ai anunțat: nu particip'}</span>`:''}<button class="btn sm ${r==='da'?'sec':''}" data-resp="da" data-kind="${it.kind}" data-id="${esc(it.id)}">Particip</button><button class="btn sec sm" data-resp="nu" data-kind="${it.kind}" data-id="${esc(it.id)}">Nu particip</button></div>`}
-function announceBox(v){const t=today(),L=(v.calendar||[]).filter(it=>it.id&&!it.mine&&it.from>=t&&daysTo(it.from)<=(it.ann??21));if(!L.length)return '';return `<div class="card" style="border-color:rgba(224,161,0,.6)"><h3>Înscrieri deschise</h3>${L.map(it=>`<div style="padding:8px 0;border-top:1px solid var(--line)"><b>${esc(it.name)}</b><br><small class="muted">${esc(it.type)} · ${esc(it.to&&it.to!==it.from?fmtD(it.from)+' – '+fmtDY(it.to):fmtDY(it.from))}${it.place?' · '+esc(it.place):''} · ${esc(inDays(daysTo(it.from)))}</small>${respButtons(it)}</div>`).join('')}</div>`}
+function announceBox(v){const t=today(),L=(v.calendar||[]).filter(it=>it.id&&!it.mine&&it.from>=t&&daysTo(it.from)<=(it.ann??21));if(!L.length)return '';return `<div class="card" style="border-color:rgba(224,161,0,.6)"><h3>Înscrieri deschise</h3>${L.map(it=>`<div style="padding:8px 0;border-top:1px solid var(--line)"><b>${esc(it.name)}</b><br><small class="muted">${esc(it.type)} · ${esc(it.to&&it.to!==it.from?fmtDY(it.from)+' – '+fmtDY(it.to):fmtDY(it.from))}${it.place?' · '+esc(it.place):''} · ${esc(inDays(daysTo(it.from)))}</small>${respButtons(it)}</div>`).join('')}</div>`}
 let lastPortal=null;function rerenderPortal(){if(lastPortal)$('#view').innerHTML=(shownNew||'')+announceBox(lastPortal)+portalHTML(lastPortal)+notifBox()+accountBox()}
 function notifyNew(v,u){
   let seen=0;try{seen=+localStorage.getItem('seen_'+u)||0}catch(e){}
